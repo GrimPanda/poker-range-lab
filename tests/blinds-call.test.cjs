@@ -1,0 +1,26 @@
+
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const {evaluate,compare,showCallAmount,FACING}=require('../coach.js');
+const base={mode:'learning',seatChosen:true,position:7,band:'play',board:0,exact:true,history:'blinds',pot:900,cost:300,paid:300,blind:600,stack:30000,unit:'$',calculatorAction:'call',equity:70,ended:false};
+const q=x=>evaluate({...base,...x});
+let d=q({});assert.equal(d.action,'Raise');assert.equal(d.amount,1500);assert.match(d.title,/\$1500/);
+assert(showCallAmount('blinds',0,7,300));assert(!FACING.includes('blinds'),'Forced blinds are not a raised pot');
+d=q({blind:0});assert.equal(d.action,'Raise');assert.equal(d.amount,1500);assert.equal(compare(d,{name:'Call',n:300}),'different');
+d=q({pot:450,paid:150,cost:150,blind:300});assert.equal(d.amount,750);
+d=q({pot:450,paid:150,cost:150,blind:0});assert.equal(d.amount,750);assert.equal(compare(d,{name:'Call',n:150}),'different');
+d=q({position:0,paid:0,cost:300,blind:0,pot:450});assert.equal(d.action,'Raise');assert.equal(d.amount,750);assert(showCallAmount('blinds',0,0,300));
+d=q({position:6,paid:0,cost:300,blind:300,pot:450});assert.equal(d.action,'Raise');assert.equal(d.amount,750);
+d=q({position:8,paid:600,cost:0});assert.equal(d.action,'Check');assert.equal(d.amount,0);assert(!showCallAmount('blinds',0,8,0));
+d=q({position:8,paid:600,cost:300});assert.equal(d.action,null);assert.match(d.title,/Check the amount owed/);assert(showCallAmount('blinds',0,8,300),'Show stale BB amount so it can be corrected');
+d=q({paid:0,blind:0});assert.equal(d.confidence,'input');assert.match(d.title,/posted small blind/);
+d=q({blind:600,cost:200});assert.equal(d.action,null);assert.match(d.title,/Check the amount owed/);
+d=q({history:'raise',position:6,paid:0,pot:900,cost:300,blind:300});assert.equal(d.action,'Call');assert.equal(d.amount,300);assert(showCallAmount('raise',0,6,300));
+d=q({history:'check',board:3,cost:0});assert.match(d.title,/Check or consider betting/);assert(!showCallAmount('check',3,7,0));
+assert(!showCallAmount('blinds',3,7,300));assert(!showCallAmount('unknown',0,7,300));
+const appSource=fs.readFileSync(__dirname+'/../app.js','utf8'),htmlSource=fs.readFileSync(__dirname+'/../index.html','utf8');
+assert(appSource.includes("const ids=['pot','amount','units','increment','action']"),'Persistent calculator amount removed');
+assert(appSource.includes("recordAction({name,n},'custom')"),'Manual action journal path changed');
+assert(appSource.includes("['callField','amountSlider','amountPrecision','amountStepNote']"),'Amount controls must show/hide together');
+assert(htmlSource.includes('id="actualAmount"'));assert(htmlSource.includes('<option>Call</option>'));
+console.log('PASS: SB 300/600/300 explicit and inferred, SB 150/300/150, BTN/UTG full blind, BB check and positive stale recovery, real raise, postflop no bet, manual Call and amount persistence.');

@@ -13,6 +13,11 @@ const HISTORY_HELP={
  bet:'After the flop, compare your hand, board, price and opponent tendencies.'
 };
 const num=v=>Math.max(0,Number(v)||0);
+// A forced big blind can be owed even though nobody raised. Keep the
+// unopened-pot history distinct from voluntary raises/bets.
+function showCallAmount(history,board,position,cost){
+ return FACING.includes(history)||(history==='blinds'&&!board&&(position!==8||num(cost)>0));
+}
 function money(n,units){return units==='BB'?Number(n.toFixed(2))+' BB':'$'+Number(n.toFixed(2))}
 function evaluate(c){
  const v=c.history||'unknown',board=c.board||0,learning=c.mode!=='pro',position=c.position,band=c.band;
@@ -34,9 +39,10 @@ function evaluate(c){
   return decision('Check if nothing is owed','You already posted the big blind. If nobody raised, you may check for free. If everyone folded, the hand is over.','standard','Check',0);
  }
  if(v==='blinds'&&band==='play'&&position!==8){
-  const b=blind||(learning?0:cost+paid);
-  if(!b)return input('Enter the big blind amount','We need this to calculate an illustrative opening raise.');
-  if(learning&&position===7&&paid<=0)return input('Enter your posted small blind','This lets us calculate how much extra you need to raise.');
+  if(learning&&position===7&&paid<=0)return input('Enter your posted small blind','Enter your own chips that count toward the current bet; this lets us calculate how much extra you need to call or raise.');
+  const b=blind||(cost>0?cost+paid:0);
+  if(!b)return input('Enter the big blind or amount to call','If only blinds are posted, enter the big blind amount or the additional chips you owe to match it.');
+  if(blind>0&&cost>0&&Math.abs(cost-Math.max(0,blind-paid))>0.005)return input('Check the amount owed','With only the starting blinds, the additional amount to call should be '+money(Math.max(0,blind-paid),unit)+'. Check the big blind, your posted chips and whether someone raised.');
   const target=b*(position===7?3:2.5),extra=target-paid;
   if(stack>0&&(stack/b<20||extra>stack))return decision('Short stack — review before raising','A standard opening size may commit too much of your remaining stack. Short-stack strategy requires a different range.');
   if(extra<=0)return decision('Review the posted amount','Your chips already posted meet the illustrative opening size. Recheck the betting history.');
@@ -61,5 +67,5 @@ function evaluate(c){
  return input('Choose the betting history','Tell us what happened before deciding.');
 }
 function compare(decision,actual){if(!decision?.action)return'unspecified';return decision.action===actual.name&&Math.abs(decision.amount-actual.n)<0.005?'followed':'different'}
-return {evaluate,compare,money,PRE,FACING,HISTORY_HELP};
+return {evaluate,compare,money,showCallAmount,PRE,FACING,HISTORY_HELP};
 });
