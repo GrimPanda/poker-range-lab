@@ -195,3 +195,86 @@
 .pig-trail-card[hidden],#pigDownloadRecovery[hidden]{display:none!important}
 
 #pigTreasureHeading[hidden],#pigTreasureAlbum[hidden]{display:none!important}
+
+/* v1.75 — readable chapter screens. Only cottage UI; poker styling stays untouched. */
+.pig-house-dialog{--chapter-ink:#30291e;--chapter-copy:#403324;--chapter-green:#294523;--chapter-main:#35572e;--chapter-paper:#fff9eb}
+.pig-house-dialog .pig-chapter-notice,.pig-house-dialog .pig-guide,.pig-house-dialog .jobs-title{background:#f3f7e6;border-color:#78955f;color:var(--chapter-ink);padding:14px}
+.pig-house-dialog .pig-guide:after{color:#a9be8730}
+.pig-house-dialog #pigChapterTitle{display:block;font-size:20px;line-height:1.25;color:var(--chapter-green)}
+.pig-house-dialog .pig-chapter-notice p,.pig-house-dialog .pig-chapter-archive p,.pig-house-dialog .pig-guide p,.pig-house-dialog .jobs-title p,.pig-house-dialog .jobs-copy,.pig-house-dialog .jobs-empty,.pig-house-dialog .jobs-warning{color:var(--chapter-copy);font-size:16px;line-height:1.5;letter-spacing:normal}
+.pig-house-dialog #pigChapterStatus{display:block;margin-top:6px;color:var(--chapter-copy);font-size:14px;line-height:1.4}
+.pig-house-dialog .pig-chapter-actions button,.pig-house-dialog .pig-chapter-archive button,.pig-house-dialog #pigGuideAction{min-height:48px;font-size:15px;line-height:1.3;padding:10px 13px}
+.pig-house-dialog #pigStartChapter,.pig-house-dialog #pigGuideAction,.pig-house-dialog .pig-house-tabs button[aria-pressed=true],.pig-house-dialog #pigJobsPanel .jobs-button[aria-pressed=true],.pig-house-dialog #pigJobsPanel .jobs-recipe .jobs-button:not(:disabled),.pig-house-dialog #pigJobsPanel .jobs-assemble>.jobs-button:not(:disabled){background:var(--chapter-main);color:#fffdf3;border-color:#294523;box-shadow:none}
+.pig-house-dialog #pigStartChapter:hover,.pig-house-dialog #pigGuideAction:hover,.pig-house-dialog #pigJobsPanel .jobs-recipe .jobs-button:not(:disabled):hover,.pig-house-dialog #pigJobsPanel .jobs-assemble>.jobs-button:not(:disabled):hover{background:#294523;color:#fffdf3}
+.pig-house-dialog .pig-guide-kicker,.pig-house-dialog .jobs-eyebrow{color:var(--chapter-green);font-size:12px;letter-spacing:.045em;line-height:1.3}
+.pig-house-dialog .pig-guide-kicker strong{font-size:13px;white-space:nowrap}
+.pig-house-dialog .pig-guide h3,.pig-house-dialog .jobs-title h3{color:var(--chapter-green);font:750 22px/1.2 system-ui,sans-serif;margin:5px 0}
+.pig-house-dialog .pig-guide progress{height:9px;accent-color:var(--chapter-main)}
+.pig-house-dialog .pig-house-tabs{gap:6px}
+.pig-house-dialog .pig-house-tabs button{min-height:44px;font-size:14px;line-height:1.2;color:var(--chapter-copy);overflow-wrap:anywhere}
+.pig-house-dialog .pig-house-tabs [data-pig-tab=jobs]{background:#e3eccd;color:var(--chapter-green);border-color:#89a473}
+.pig-house-dialog button:disabled{cursor:default}
+.pig-house-dialog .pig-house-tabs button:disabled{opacity:1;background:#e9e5da;color:#615a4d;border-color:#aaa18f}
+.pig-house-dialog .pig-chapter-archive{background:var(--chapter-paper);border-color:#aa9066;color:var(--chapter-ink)}
+.pig-house-dialog .pig-chapter-archive summary{font-size:16px;font-weight:700;cursor:pointer;min-height:36px;padding:6px}
+.pig-house-dialog #pigJobsPanel{color:var(--chapter-ink)}
+.pig-house-dialog #pigJobsPanel .jobs-button{font-size:15px;line-height:1.3;min-height:48px;color:var(--chapter-copy);border-color:#a38758;background:#f8edd2;padding:9px 8px}
+.pig-house-dialog #pigJobsPanel .jobs-button:disabled{opacity:1;background:#ebe7dc;color:#625b50;border-color:#b6ad9c}
+.pig-house-dialog #pigJobsPanel .jobs-button:focus-visible,.pig-house-dialog #pigGuideAction:focus-visible{outline:3px solid #244b75;outline-offset:3px}
+.pig-house-dialog .jobs-notice{font-size:14px;line-height:1.45;color:var(--chapter-green);font-weight:750}
+.pig-house-dialog .jobs-content h4,.pig-house-dialog .jobs-inventory h4,.pig-house-dialog .jobs-log h4{font:750 20px/1.25 system-ui,sans-serif;color:var(--chapter-ink);margin:12px 0 7px}
+.pig-house-dialog .jobs-inventory h5{font-size:16px;color:var(--chapter-copy);line-height:1.4}
+.pig-house-dialog .jobs-resident,.pig-house-dialog .jobs-assemble,.pig-house-dialog .jobs-assigned,.pig-house-dialog .jobs-inventory,.pig-house-dialog .jobs-log,.pig-house-dialog .jobs-challenge{background:var(--chapter-paper);border-color:#b39667;padding:12px}
+.pig-house-dialog .jobs-resident-head{padding:9px;color:var(--chapter-green)}
+.pig-house-dialog .jobs-resident-head strong{font-size:18px}
+.pig-house-dialog .jobs-resident-head small{font-size:14px;line-height:1.4;color:var(--chapter-green)}
+.pig-house-dialog .jobs-recipe{padding:12px;gap:8px;border-color:#b59b6e}
+.pig-house-dialog .jobs-recipe strong{font-size:17px;font-weight:750;color:var(--chapter-ink);line-height:1.3}
+.pig-house-dialog .jobs-recipe p,.pig-house-dialog .jobs-recipe small{font-size:15px;line-height:1.45;color:var(--chapter-copy);letter-spacing:normal}
+.pig-house-dialog .jobs-recipe small{font-weight:600}
+.pig-house-dialog .jobs-worker-list strong,.pig-house-dialog .jobs-worker-list small,.pig-house-dialog .jobs-assigned-row{font-size:14px;color:var(--chapter-copy)}
+.pig-house-dialog .jobs-progress{background:#eef4dc;border-color:#92a976;padding:12px}
+.pig-house-dialog .jobs-clock-row,.pig-house-dialog .jobs-clock,.pig-house-dialog .jobs-minute{color:var(--chapter-green)}
+.pig-house-dialog .jobs-clock{font-size:25px}
+.pig-house-dialog .jobs-progress strong{font-size:17px}
+.pig-house-dialog .jobs-minute{font-size:15px;line-height:1.45}
+.pig-house-dialog .jobs-material strong{font-size:20px;color:var(--chapter-green)}
+.pig-house-dialog .jobs-material small{font-size:13px;line-height:1.25;color:var(--chapter-copy)}
+.pig-house-dialog .jobs-material{padding:8px 4px}
+.pig-house-dialog .jobs-log-list li{font-size:15px;line-height:1.5;color:var(--chapter-copy);padding:9px 0}
+.pig-house-dialog .jobs-log-list time{color:var(--chapter-green);font-size:13px}
+.pig-house-dialog .jobs-challenge-header{font-size:15px;line-height:1.4;color:var(--chapter-copy)}
+.pig-house-dialog .jobs-step-dots span{font-size:13px;width:26px;height:26px;color:var(--chapter-copy);background:#efe5c8;border-color:#a28754}
+.pig-house-dialog .jobs-step-dots span[data-done=true],.pig-house-dialog .jobs-step-dots span[data-active=true]{background:var(--chapter-main);color:#fffdf3;border-color:#294523}
+.pig-house-dialog .jobs-challenge .jobs-question{font:750 18px/1.35 system-ui,sans-serif;color:var(--chapter-green)}
+.pig-house-dialog .jobs-drop-label{font-size:13px;line-height:1.3;color:#33291e;background:#fff9eb;border-color:#8e784e;max-width:95%;white-space:normal;text-align:center}
+.pig-house-dialog #pigJobsPanel .jobs-choice-card{min-height:90px;padding:10px 5px;color:var(--chapter-ink);border-color:#ae9565}
+.pig-house-dialog .jobs-choice-card strong{font-size:15px;line-height:1.3;color:var(--chapter-ink);font-weight:700}
+.pig-house-dialog .jobs-challenge-feedback{background:#edf3d8;color:var(--chapter-green);font-size:14px;line-height:1.45}
+.pig-house-dialog .jobs-choice-ghost{font-size:15px;color:var(--chapter-ink)}
+.pig-house-dialog .pig-family-hearts{color:#783b4f}
+.pig-house-dialog .pig-family-hearts strong{font-size:16px;line-height:1.4}
+.pig-house-dialog .pig-family-card p,.pig-house-dialog .pig-family-status,.pig-house-dialog .pig-family-entry small,.pig-house-dialog .garden-card p,.pig-house-dialog .garden-bed small,.pig-house-dialog .garden-basket-chip>small{color:var(--chapter-copy);font-size:15px;line-height:1.45;letter-spacing:normal}
+.pig-house-dialog .garden-basket-chip>small{font-size:13px;white-space:normal;overflow:visible;text-overflow:clip}
+.pig-house-dialog .garden-basket-chip.empty{opacity:1;background:#f3eee2}
+.pig-house-dialog .garden-basket-chip>strong,.pig-house-dialog .garden-bed-name{color:var(--chapter-green);font-size:16px}
+.pig-house-dialog .garden-bed button,.pig-house-dialog .garden-seeds button,.pig-house-dialog .garden-tabs button,.pig-house-dialog .pig-family-card #pigPlanFamily{font-size:15px;line-height:1.3;min-height:44px;color:var(--chapter-green)}
+.pig-house-dialog .garden-tabs button[aria-pressed=true]{color:#fffdf3;background:var(--chapter-main);border-color:#294523}
+.pig-house-dialog .garden-bed button:disabled,.pig-house-dialog .garden-seeds button:disabled{opacity:1;background:#ebe7dc;color:#625b50;border-color:#b6ad9c}
+.pig-house-dialog .garden-card h3,.pig-house-dialog .garden-basket-card h3,.pig-house-dialog .pig-family-card h3{font:750 20px/1.3 system-ui,sans-serif;color:var(--chapter-ink)}
+.pig-house-dialog .pig-family-card label,.pig-house-dialog .pig-family-card select{font-size:15px;color:var(--chapter-copy)}
+@media(max-width:500px){
+  .pig-house-dialog .pig-chapter-notice,.pig-house-dialog .pig-guide,.pig-house-dialog .jobs-title{padding:12px}
+  .pig-house-dialog .jobs-nav .jobs-button{font-size:14px!important;min-height:48px;padding:7px 4px!important}
+  .pig-house-dialog .jobs-recipe-grid{grid-template-columns:1fr;gap:8px}
+  .pig-house-dialog .jobs-role-grid{grid-template-columns:1fr}
+  .pig-house-dialog .jobs-material-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .pig-house-dialog .jobs-challenge-header{flex-wrap:wrap}
+  .pig-house-dialog .jobs-choice-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+  .pig-house-dialog #pigJobsPanel .jobs-choice-card{min-height:92px}
+  .pig-house-dialog .jobs-choice-card strong{font-size:13px}
+  .pig-house-dialog .pig-chapter-actions button{flex:1 1 130px}
+  .pig-house-dialog .garden-basket{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .pig-house-dialog .garden-bed small{font-size:14px}
+}
+@media(max-width:360px){.pig-house-dialog .jobs-choice-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.pig-house-dialog .pig-house-tabs button{font-size:13px}}
