@@ -27,7 +27,7 @@ async function main(){
  assert(canPair(r.state.world,'maple','biscuit'));assert(!canPair(r.state.world,'maple','maple'));
  r=await tracker.worldAct({type:'family',a:'maple',b:'maple'});assert(r.error);
  r=await tracker.worldAct({type:'family',a:'maple',b:'biscuit'});assert.equal(r.state.world.pending.target-r.state.world.step,6);
- for(let i=0;i<5;i++){r=await tracker.record('snacks');assert.equal(r.arrival,null)}
+ for(let i=0;i<5;i++){r=await tracker.record('playSessions');assert.equal(r.arrival,null)}
  now+=3000;r=await tracker.deliver('pup-delivery');assert.equal(r.state.total,1001);assert(r.arrival);assert.deepEqual(r.arrival.parents,['maple','biscuit']);assert.equal(r.state.world.children.length,1);assert.equal(r.state.world.pending,null);assert.equal(r.arrival.bornAt,now);assert.equal(r.state.world.stars,4);
  const child=r.arrival.id;assert(!population(r.state.world).find(p=>p.id===child).adult);assert(!canPair(r.state.world,child,'pepper'));
  tracker=createTracker(adapter(),opts);s=tracker.read();assert.equal(s.total,1001);assert.equal(population(s.world).length,21);assert.equal(population(s.world).find(p=>p.id==='clover').name,'Cloud');assert.equal(s.world.children[0].parents[0],'maple');assert.equal(s.world.decor,'lantern');assert.equal(s.world.trail.completed,1);
@@ -48,7 +48,7 @@ async function main(){
  const still=createCelebrator({doc,schedule:(fn,ms)=>{timers.push({fn,ms});return timers.length},cancel:()=>{},reduce:()=>true});assert(still.show({total:1000,at:now},null));assert.match(doc.body.children.at(-1).className,/static/);assert.equal(doc.body.children.at(-1).children.length,1);still.clear();
  assert.match(UI.makePigSvg('snowdrop','Gentle'),/#f2eee3/);assert.match(UI.makePigSvg('party','Playful'),/fill="#edc25f"/);
  const html=fs.readFileSync(__dirname+'/../index.html','utf8'),app=fs.readFileSync(__dirname+'/../app.js','utf8'),sw=fs.readFileSync(__dirname+'/../sw.js','utf8');
- assert.match(html,/id="pigHouseDialog"/);assert.match(html,/id="pigFamilyPanel"/);assert.match(html,/id="pigMilestoneLog"/);assert.match(html,/id="pigTrailTiles"/);assert.match(app,/pigTracker.deliver\(deliveryId,variant\)/);assert.match(app,/pigCelebrator.show\(delivered.milestone/);assert.match(app,/pigWorld.open/);assert.match(sw,/pig-world-ui.js\?v=1.66/);
+ assert.match(html,/id="pigHouseDialog"/);assert.match(html,/id="pigFamilyPanel"/);assert.match(html,/id="pigMilestoneLog"/);assert.match(html,/id="pigTrailTiles"/);assert.match(app,/pigTracker.deliver\(deliveryId,variant,collector/);assert.match(app,/pigCelebrator.show\(delivered.milestone/);assert.match(app,/pigWorld.open/);assert.match(sw,/pig-world-ui.js\?v=1.67/);
  console.log('PASS: legacy minimum, atomic count+milestones, 998→999→0 once, genuine deliveries/reload/dedupe, real interactions, six varieties, 20 residents, exploration, naming, trail rewards/decor, family lineage and growth, no journal changes, full/reduced celebration cleanup.');
 }
 main().catch(e=>{console.error(e);process.exitCode=1});
