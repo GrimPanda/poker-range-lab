@@ -29,3 +29,5 @@
 .pig-home span{min-width:34px;max-width:46px;box-sizing:border-box;font-variant-numeric:tabular-nums;font-size:12px;white-space:nowrap}.pig-run{pointer-events:auto;cursor:pointer}.pig-rain{color:#f6a3b4}.pig-flower{color:#b7e7a3}.pig-star{color:#ffe39a}.pig-prize{transition:left .25s cubic-bezier(.2,1.6,.5,1)}
 
 #effectiveStack,#bigBlindSize{width:100%;margin:6px 0}#stackLesson:empty{display:none}#decisionOptions>div{border-top:1px solid rgba(170,200,185,.25);padding:8px 0}#decisionOptions p{margin:3px 0;font-size:13px;line-height:1.45}#decisionOptions strong{color:#e6d8ae}
+
+.coach-top{margin:0 0 12px;padding:12px;border:1px solid #668c77;border-radius:10px}.coach-top>small,.coach-top>strong{display:block}.coach-top>small{margin-bottom:5px}.coach-top #coachAction{font-size:20px;line-height:1.25}
