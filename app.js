@@ -85,6 +85,7 @@ function showDetail(){cells.forEach(([h,b])=>{b.classList.toggle('held',h===sele
  seat.replaceChildren(new Option('Choose your position',''));
  for(const i of ids){const label=positionLabel(i);seat.add(new Option(i===ids[0]&&n>=4?'First to Act (UTG)':label,String(i)))}
  seat.value=seatContext.seat===null?'':String(seatContext.seat);seat.disabled=lockedSeat;
+ if(typeof KedderSeatTable!=='undefined')KedderSeatTable.render(document,{ids,labels:positionLabel,chosen:seatContext.seat,locked:seatContext.locked,active:players,onChoose:i=>{seat.value=String(i);seat.dispatchEvent(new Event('change'))},onCount:n=>{$('players').value=String(n);$('players').dispatchEvent(new Event('input'))}});
  $('players').max=String(seatContext.locked?n-1:8);
  $('players').value=String(players);
  const hint=$('seatContextHint');

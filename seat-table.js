@@ -1,0 +1,13 @@
+(function(root,factory){const api=factory();if(typeof module==='object'&&module.exports)module.exports=api;else root.KedderSeatTable=api})(typeof globalThis==='object'?globalThis:this,function(){
+'use strict';
+function layout(ids,labels){const n=ids.length,dealer=n===2?7:6,index=ids.indexOf(dealer),short=label=>({'Button / Small Blind':'BTN/SB','Button':'BTN','Small Blind':'SB','Big Blind':'BB','Lojack':'LJ','Hijack':'HJ','Cutoff':'CO'}[label]||label);return Array.from({length:n},(_,i)=>{const id=ids[(index+i)%n],angle=i*2*Math.PI/n;return {id,label:labels(id),short:short(labels(id)),dealer:id===dealer,x:50+36*Math.sin(angle),y:50-38*Math.cos(angle)}})}
+function render(doc,{ids,labels,chosen,locked,active,onChoose,onCount}){const table=doc.getElementById('seatTable');if(!table)return;const count=doc.getElementById('seatTableCount'),minus=doc.getElementById('seatMinus'),plus=doc.getElementById('seatPlus'),note=doc.getElementById('seatTableNote'),n=ids.length;
+ count.textContent=locked?active+1+' active / '+n+' seated':n+' players at table';minus.disabled=active<=1;plus.disabled=active>=(locked?n-1:8);minus.onclick=()=>onCount(active-1);plus.onclick=()=>onCount(active+1);
+ note.textContent=locked?'Starting table stays fixed. +/− changes the remaining opponent count only; individual folded seats are unknown.':'Tap your seat. D marks the dealer button; seats follow clockwise. +/− changes the starting table.';
+ const focused=doc.activeElement?.dataset?.seat, felt=doc.createElement('div');felt.className='seat-felt';felt.setAttribute('aria-hidden','true');felt.innerHTML='<span>♠ ♥ ♦ ♣</span><strong>'+ (locked?'Original table':'Starting table')+'</strong><small>'+n+' seats</small>';
+ const buttons=layout(ids,labels).map(s=>{const btn=doc.createElement('button');btn.type='button';btn.className='seat-choice';btn.dataset.seat=String(s.id);btn.style.left=s.x+'%';btn.style.top=s.y+'%';btn.setAttribute('aria-label',s.label+(s.dealer?' (dealer button)':'')+(chosen===s.id?', your seat':''));btn.setAttribute('aria-pressed',String(chosen===s.id));btn.disabled=locked&&chosen!==null&&chosen!==s.id;
+ const mark=doc.createElement('span');mark.className='seat-marker';mark.textContent=chosen===s.id?'YOU':s.dealer?'D':'●';btn.append(mark);const label=doc.createElement('strong');label.textContent=s.short;btn.append(label);if(chosen===s.id&&s.dealer){const dealer=doc.createElement('small');dealer.className='seat-dealer';dealer.textContent='D';btn.append(dealer)}btn.onclick=()=>onChoose(s.id);return btn});
+ table.replaceChildren(felt,...buttons);if(focused!==undefined)buttons.find(b=>b.dataset.seat===focused&&!b.disabled)?.focus({preventScroll:true});
+}
+return {layout,render}
+});
