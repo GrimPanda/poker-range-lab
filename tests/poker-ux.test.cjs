@@ -1,5 +1,5 @@
 const assert=require('node:assert/strict'),fs=require('node:fs');
-const h=fs.readFileSync(__dirname+'/../index.html','utf8'),s=fs.readFileSync(__dirname+'/../style.css','utf8'),p=s.slice(s.indexOf('/* v1.76 — practice poker interface.'));
+const h=fs.readFileSync(__dirname+'/../index.html','utf8'),s=fs.readFileSync(__dirname+'/../style.css','utf8'),p=s.slice(s.indexOf('/* v1.76 — practice poker interface.'),s.indexOf('/* v1.77 — Home leads'));
 const index=id=>h.indexOf('id="'+id+'"');
 assert(index('callField')<index('potField'));assert(index('potField')<index('blindField'));assert(index('blindField')<index('historyCorrection'));
 const ids=[...h.matchAll(/id="([^"]+)"/g)].map(x=>x[1]);assert.equal(ids.length,new Set(ids).size);
