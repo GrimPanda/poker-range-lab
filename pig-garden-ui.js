@@ -23,6 +23,8 @@ function mount({doc,tracker,act,picture}){
  }
  function renderBasket(g){$('gardenBasket').replaceChildren(...Object.entries(G.items).map(([id,d])=>{const chip=el('span','garden-basket-chip'+(g.inventory[id]===0?' empty':''));chip.append(el('span','',d.icon),el('small','',d.name),el('strong','',String(g.inventory[id])));return chip}))}
  function renderGrow(s){const g=s.world.garden,step=s.world.step;
+  const wallet=g.practice;$('practiceGardenBalance').textContent='🟣 '+wallet.coins+' Practice Coin'+(wallet.coins===1?'':'s')+' · '+wallet.cost+' per packet';
+  replace($('practiceSeedShop'),Object.entries(G.plants).map(([id,p])=>{const b=button('Buy 3 '+p.name+' seeds · '+wallet.cost,null,()=>{crop=id;return run({type:'garden-seed-buy',crop:id})},wallet.coins<wallet.cost,'buy-seed-'+id);return b}));
   if(!g.inventory[G.plants[crop].seed])crop=Object.keys(G.plants).find(k=>g.inventory[G.plants[k].seed]>0)||crop;
   replace($('gardenSeeds'),Object.entries(G.plants).map(([id,p])=>{const b=button(p.icon+' '+p.name+' · '+g.inventory[p.seed],null,()=>{crop=id;renderGrow(tracker.read())},g.inventory[p.seed]<=0,'seed-'+id);b.setAttribute('aria-pressed',String(crop===id));return b}));
   const beds=$('gardenBeds'),nextBeds=g.plots.map((p,i)=>{
