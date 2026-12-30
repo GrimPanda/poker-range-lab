@@ -5,7 +5,7 @@ function createKedderStorage(getStorage,onIssues=()=>{}){
     hand:['range-lab-v1','range-active-opponents','range-selected-hand','range-exact-cards','range-calculator-settings','kedder-history','kedder-posted','kedder-bigBlindSize','kedder-effectiveStack','kedder-learning-seat','kedder-hand-tracker'],
     settings:['range-style-level','range-user-defaults','range-villain','kedder-mode'],
     layout:['kedder-layout','kedder-layout-default'],
-    pet:['kedder-pig-count','kedder-pig-messages','kedder-show-pig']
+    pet:['kedder-pig-count','kedder-pig-messages','kedder-show-pig','kedder-pig-progress-v1']
   };
   const keyToGroup=new Map(Object.entries(groups).flatMap(([group,keys])=>keys.map(key=>[key,group])));
   const groupOf=key=>keyToGroup.get(key)||(key.startsWith('range-expanded-')?'layout':null);
@@ -84,8 +84,17 @@ function createKedderStorage(getStorage,onIssues=()=>{}){
     try{write(key,value);overlay.delete(key);clearIssue(key)}
     catch(e){overlay.set(key,value);report(key,e);throw e}
   }
+  // Count and milestone data are written as one pet-state document, not two separate commits.
+  function setPetProgress(progress,count){
+    const updates={'kedder-pig-progress-v1':String(progress),'kedder-pig-count':String(count)};
+    try{const s=storage(),group='pet',current=inspectGroup(s,group),values=Object.assign(Object.create(null),current??legacyValues(s,group));
+      for(const [key,value] of Object.entries(updates))values[key]=value;
+      const raw=JSON.stringify({version,values});if(cache.get(group)?.raw!==raw)s.setItem(diskKey(group),raw);cache.set(group,{raw,values});
+      for(const key of Object.keys(updates)){overlay.delete(key);clearIssue(key)}
+    }catch(e){for(const [key,value] of Object.entries(updates))overlay.set(key,value);report('kedder-pig-progress-v1',e);throw e}
+  }
   return Object.freeze({
-    version,getItem,
+    version,getItem,setPetProgress,
     setItem:(key,value)=>change(key,String(value)),removeItem:key=>change(key,null),
     hasIssue:key=>issues.has(key),
     getIssues:()=>[...issues].map(([key,kind])=>({key,kind}))
