@@ -9,7 +9,7 @@ function makePigSvg(variant,trait,adult=true){
 }
 function mount({doc,tracker,emit,interact,reduced=()=>false,schedule=setTimeout,cancel=clearTimeout}){
  const $=id=>doc.getElementById(id),modal=$('pigHouseDialog'),home=doc.querySelector('.pig-home'),scene=$('pigHouseScene');
- let sceneKey='',friendKey='',familyKey='',activeInputId='',effectTimer=null,greetingTimer=null,snackTimer=null,currentTab='explore',gardenUI=null,shopUI=null,room3d=null,drag=null,skipClick=new WeakSet();
+ let sceneKey='',friendKey='',familyKey='',activeInputId='',effectTimer=null,greetingTimer=null,snackTimer=null,currentTab='explore',gardenUI=null,shopUI=null,room3d=null,careBusy=false,drag=null,skipClick=new WeakSet();
  const el=(tag,cls,text)=>{const e=doc.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e};
  const say=s=>{$('pigHouseMessage').textContent=s};
  const nameOf=(pop,id)=>pop.find(r=>r.id===id)?.name||'Unknown friend';
@@ -23,7 +23,7 @@ function mount({doc,tracker,emit,interact,reduced=()=>false,schedule=setTimeout,
   const picked=await act({type:'select',id:r.id});
   if(picked.error)return;
   const result=await interact('residentGreetings',r.id);
-  if(result?.arrival)return;
+  room3d?.react('hello',result,r.id);if(result?.arrival)return;
   const lines={Curious:'Come on, let’s see what is hiding around the next corner!',Gentle:'Wheek! I am happy you stopped by.',Dreamy:'Can we have a little snack and a little nap?',Brave:'I am ready for a tiny adventure!',Playful:'Race you to the tunnel!',Mischievous:'I may have hidden a carrot somewhere.'};
   say(r.name+' says: '+(lines[r.trait]||'Wheek!'));
  }
@@ -96,18 +96,19 @@ function mount({doc,tracker,emit,interact,reduced=()=>false,schedule=setTimeout,
  async function enterRoom(room){const prior=tracker.read().world.room,s=await act({type:'move',room},r=>nameOf(KedderPig.population(r.state.world),r.state.world.activeId)+' '+(prior===room?'is already exploring':'toddled over to')+' the '+KedderPig.rooms[room].name.toLowerCase()+'.');if(s.error)return;if(room==='nap'&&prior!==room&&s.state.world.children.some(c=>c.grownAt>s.state.world.step))interact('nurseryVisits');if(modal.open&&currentTab==='explore')room3d?.open(room,tracker.read())}
  for(const b of scene.querySelectorAll('[data-pig-room]'))b.onclick=()=>enterRoom(b.dataset.pigRoom);
  $('pigTrailTiles').replaceChildren(...KedderPig.trailTiles.map(t=>{const b=el('button');b.type='button';b.setAttribute('aria-label','Follow pawprint to '+t.name);b.append(el('span','',t.icon),el('small','',t.name));b.onclick=()=>act({type:'trail',tile:t.id},'Good find! Follow the next pawprint.');return b}));
- $('pigHouseFeed').onclick=()=>{interact('snacks').then(result=>{if(result?.error){say(result.error);return}pulse('pig-carrot-party');if(!result?.arrival)say('Crunch crunch! One carrot from your basket, shared with friends.')})};
- $('pigHousePlay').onclick=()=>{pulse('pig-play-party');interact('playSessions').then(result=>{if(!result?.arrival)say('Popcorn party! Little hops all around the cottage.')})};
+ async function roomCare(kind){if(careBusy)return;careBusy=true;const state=tracker.read(),id=state.world.activeId,friend=KedderPig.population(state.world).find(r=>r.id===id);try{const result=await interact(kind==='snack'?'snacks':'playSessions',id);if(!result){say('Care could not be recorded. Try again.');return}if(result.error){room3d?.react(kind,result,id);say(result.error);return}const visible=room3d?.react(kind,result,id);if(!visible)pulse(kind==='snack'?'pig-carrot-party':'pig-play-party');if(!result.arrival)say(kind==='snack'?'Crunch crunch! One carrot for '+friend.name+'.':friend.name+' led a popcorn party!')}finally{careBusy=false}}
+ $('pigHouseFeed').onclick=()=>roomCare('snack');
+ $('pigHousePlay').onclick=()=>roomCare('play');
  $('pigRenameSave').onclick=async()=>{const s=tracker.read(),result=await act({type:'rename',id:s.world.activeId,name:$('pigRenameInput').value},r=>'Hello, '+nameOf(KedderPig.population(r.state.world),r.state.world.activeId)+'!');if(!result.error){activeInputId='';renderFriends(result.state,true)}};
  $('pigRelocateButton').onclick=()=>act({type:'relocate',id:tracker.read().world.activeId,room:$('pigHomeRoomSelect').value});
  $('pigChooseCollector').onclick=()=>act({type:'collector',id:tracker.read().world.activeId},r=>nameOf(KedderPig.population(r.state.world),r.state.world.collectorId)+' will collect cards outside starting with the next trip.');$('pigAutoCollector').onclick=()=>act({type:'collector',id:null},'The outside collector will rotate through varieties again.');
  $('pigRenameInput').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('pigRenameSave').click()}});
  $('pigPlanFamily').onclick=()=>act({type:'family',a:$('pigParentA').value,b:$('pigParentB').value},'A little family adventure has begun. Explore, care, or collect six more steps!');
- $('pigSnack').onclick=async()=>{const result=await interact('snacks');if(result?.error){showGreeting(result.error);return}showGreeting('Nom nom! A carrot for me!');const track=home.parentElement,pig=doc.querySelector('.pig-run');if(snackTimer!==null)cancel(snackTimer);track.querySelector('.pig-snack-fx')?.remove();const fx=el('span','pig-snack-fx','🥕');fx.setAttribute('aria-hidden','true');fx.style.setProperty('--snack-x',(Math.min(200,Math.max(10,(pig?.offsetLeft||62)-20)))+'px');track.append(fx);snackTimer=schedule(()=>{fx.remove();snackTimer=null},reduced()?1500:1000)};
+ $('pigSnack').onclick=async()=>{const result=await interact('snacks',tracker.read().world.collectorId);if(result?.error){showGreeting(result.error);return}showGreeting('Nom nom! A carrot for me!');const track=home.parentElement,pig=doc.querySelector('.pig-run');if(snackTimer!==null)cancel(snackTimer);track.querySelector('.pig-snack-fx')?.remove();const fx=el('span','pig-snack-fx','🥕');fx.setAttribute('aria-hidden','true');fx.style.setProperty('--snack-x',(Math.min(200,Math.max(10,(pig?.offsetLeft||62)-20)))+'px');track.append(fx);snackTimer=schedule(()=>{fx.remove();snackTimer=null},reduced()?1500:1000)};
  $('journalTab').addEventListener('click',()=>renderJournal(tracker.read()));
  $('journalPeriod').addEventListener('change',()=>renderJournal(tracker.read()));$('journalMonth').addEventListener('change',()=>renderJournal(tracker.read()));
  doc.addEventListener('pig-progress-updated',e=>{const result=e.detail;render(result.state);handleArrival(result)});
- gardenUI=KedderGardenUI.mount({doc,tracker,act,picture:makePigSvg});shopUI=KedderDecorShopUI.mount({doc,tracker,act});if(typeof KedderRoom3D!=='undefined')room3d=KedderRoom3D.mount({doc,scene,tracker,api:KedderPig,shop:KedderDecorShop,picture:makePigSvg,greet,enterRoom});
+ gardenUI=KedderGardenUI.mount({doc,tracker,act,picture:makePigSvg});shopUI=KedderDecorShopUI.mount({doc,tracker,act});if(typeof KedderRoom3D!=='undefined')room3d=KedderRoom3D.mount({doc,scene,tracker,api:KedderPig,shop:KedderDecorShop,picture:makePigSvg,greet,enterRoom,act,reduced});
  render(tracker.read(),true);
  return {open,close,render}
 }
