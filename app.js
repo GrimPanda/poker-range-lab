@@ -2,8 +2,8 @@ const $=id=>document.getElementById(id);let pos=0,opener=6;try{const saved=JSON.
 const p=Number($('pot').value),a=Number($('amount').value),call=$('action').value==='call',u=$('units').value,fmt=n=>u===String.fromCharCode(36)?u+n.toFixed(2):Number(n.toFixed(2))+' BB';
 $('amountLabel').textContent=call?'Additional amount to call':'Additional amount risked';
 const valid=$('pot').value!==''&&$('amount').value!==''&&Number.isFinite(p)&&Number.isFinite(a)&&p>=0&&a>=0&&p+a>0;
-const pct=valid?(100*a/(p+a)).toFixed(1)+'%':'—';$('exampleOdds').textContent=valid&&a>0?'You risk '+fmt(a)+' to win the '+fmt(p)+' already in the pot.':'Enter a pot and amount to see your example.';$('exampleEquity').textContent=valid&&call?'You need to win about '+pct+' of the time to break even on this call, assuming no further betting.':'Choose Call and enter amounts for a worked example.';$('exampleBluff').textContent=valid?'A pure bluff risking '+fmt(a)+' needs every remaining opponent to fold together at least '+pct+' of the time to break even.':'Enter amounts for a worked example.';
-$('potOdds').textContent=valid&&a>0?(p/a).toFixed(2)+':1':'—';
+const pct=valid?(100*a/(p+a)).toFixed(1)+'%':'—';$('exampleOdds').textContent=valid&&a>0?'Your pot odds are '+Number((p/a).toFixed(2))+':1. You risk '+fmt(a)+' to win the '+fmt(p)+' already in the pot.':'Enter a pot and amount to see your example.';$('exampleEquity').textContent=valid&&call?'You need to win about '+pct+' of the time to break even on this call, assuming no further betting.':'Choose Call and enter amounts for a worked example.';$('exampleBluff').textContent=valid?'A pure bluff risking '+fmt(a)+' needs every remaining opponent to fold together at least '+pct+' of the time to break even.':'Enter amounts for a worked example.';
+$('potOdds').textContent=valid&&a>0?Number((p/a).toFixed(2))+':1':'—';
 $('equity').textContent=call?pct:'—';
 $('bluff').textContent=pct;
 $('resultPot').textContent=valid?fmt(p+a):'—';
