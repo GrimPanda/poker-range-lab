@@ -5,7 +5,7 @@ function createKedderStorage(getStorage,onIssues=()=>{}){
     hand:['range-lab-v1','range-active-opponents','range-selected-hand','range-exact-cards','range-calculator-settings','kedder-history','kedder-posted','kedder-bigBlindSize','kedder-effectiveStack','kedder-learning-seat','kedder-hand-tracker'],
     settings:['range-style-level','range-user-defaults','range-villain','kedder-mode'],
     layout:['kedder-layout','kedder-layout-default'],
-    pet:['kedder-pig-count','kedder-pig-messages','kedder-show-pig','kedder-pig-progress-v1']
+    pet:['kedder-pig-count','kedder-pig-messages','kedder-show-pig','kedder-pig-progress-v1','kedder-pig-chapter-backup-v1','kedder-pig-chapter-recovery-v1']
   };
   const keyToGroup=new Map(Object.entries(groups).flatMap(([group,keys])=>keys.map(key=>[key,group])));
   const groupOf=key=>keyToGroup.get(key)||(key.startsWith('range-expanded-')?'layout':null);
@@ -93,8 +93,13 @@ function createKedderStorage(getStorage,onIssues=()=>{}){
       for(const key of Object.keys(updates)){overlay.delete(key);clearIssue(key)}
     }catch(e){for(const [key,value] of Object.entries(updates))overlay.set(key,value);report('kedder-pig-progress-v1',e);throw e}
   }
+  // Archive and replace a cottage chapter in a single pet-group write; no temporary overlay if the backup cannot be saved.
+  function replacePetChapter(progress,count,archive,archiveKey='kedder-pig-chapter-backup-v1'){
+    if(!['kedder-pig-chapter-backup-v1','kedder-pig-chapter-recovery-v1'].includes(archiveKey))throw Error('Invalid cottage archive key');
+    try{const s=storage(),group='pet',current=inspectGroup(s,group),values=Object.assign(Object.create(null),current??legacyValues(s,group));if(!own(values,archiveKey))values[archiveKey]=String(archive);values['kedder-pig-progress-v1']=String(progress);values['kedder-pig-count']=String(count);const raw=JSON.stringify({version,values});s.setItem(diskKey(group),raw);cache.set(group,{raw,values});for(const key of [archiveKey,'kedder-pig-progress-v1','kedder-pig-count']){overlay.delete(key);clearIssue(key)}}catch(e){report('kedder-pig-progress-v1',e);throw e}
+  }
   return Object.freeze({
-    version,getItem,setPetProgress,
+    version,getItem,setPetProgress,replacePetChapter,
     setItem:(key,value)=>change(key,String(value)),removeItem:key=>change(key,null),
     hasIssue:key=>issues.has(key),
     getIssues:()=>[...issues].map(([key,kind])=>({key,kind}))

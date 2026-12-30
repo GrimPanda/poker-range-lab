@@ -8,12 +8,13 @@ const recipes={cushion:{name:'Flower cushion',icon:'🌼',cost:{daisy:2,twine:1}
 const gifts=['clover','carrot','daisy'];
 const integer=n=>Number.isSafeInteger(n)&&n>=0;
 function seed(){return{inventory:{cloverSeed:0,carrotSeed:0,daisySeed:0,clover:0,carrot:2,daisy:0,pebble:0,twine:0},plots:[null,null,null],prepared:[false,false,false],practice:Practice.seed(),spot:'gate',finds:{},visited:{},crafted:{},keepsake:null,friends:{},stats:{plants:0,harvests:0,watered:0,foraged:0,crafted:0,gifts:0}}}
+function chapterSeed(at){const g=seed();return {...g,inventory:{...g.inventory,carrot:0,cloverSeed:2,carrotSeed:2},practice:Practice.seed(at)}}
 function valid(g){
  if(!g||!Practice.valid(g.practice)||!g.inventory||!Object.keys(items).every(k=>integer(g.inventory[k]))||!Array.isArray(g.prepared)||g.prepared.length!==3||!g.prepared.every(v=>typeof v==='boolean')||!Array.isArray(g.plots)||g.plots.length!==3||!g.plots.every(p=>p===null||p&&plants[p.crop]&&integer(p.plantedAt)&&integer(p.readyAt)&&p.readyAt>p.plantedAt&&typeof p.watered==='boolean'&&integer(p.growth)&&p.growth<=plants[p.crop].steps)||!spots[g.spot]||!g.finds||!Object.entries(g.finds).every(([k,v])=>spots[k]&&v&&integer(v.count)&&integer(v.readyAt))||!g.visited||!Object.entries(g.visited).every(([k,v])=>spots[k]&&integer(v)&&v>0)||!g.crafted||!Object.entries(g.crafted).every(([k,v])=>recipes[k]&&integer(v)&&v>0)||!(g.keepsake===null||recipes[g.keepsake]&&g.crafted[g.keepsake])||!g.friends||!Object.entries(g.friends).every(([id,v])=>/^[a-z0-9-]{1,30}$/.test(id)&&v&&integer(v.gifts)&&v.gifts>0&&integer(v.firstAt)&&integer(v.lastAt))||!g.stats||!['plants','harvests','watered','foraged','crafted','gifts'].every(k=>integer(g.stats[k])))return false;
  return true;
 }
 // Preserve the proportion that existing crops grew before upgrading their clock.
-function upgrade(g,step){if(!g||!Array.isArray(g.plots))return g;let changed=false;const plots=g.plots.map(p=>{if(!p||Object.prototype.hasOwnProperty.call(p,'growth')||!plants[p.crop]||!integer(p.plantedAt)||!integer(p.readyAt)||p.readyAt<=p.plantedAt)return p;changed=true;return {...p,growth:Math.floor(100*Math.max(0,Math.min(1,(step-p.plantedAt)/(p.readyAt-p.plantedAt))))}});return changed||!Object.prototype.hasOwnProperty.call(g,'practice')?{...g,plots,practice:g.practice??Practice.seed()}:g}
+function upgrade(g,step){if(!g||!Array.isArray(g.plots))return g;let changed=false;const plots=g.plots.map(p=>{if(!p||Object.prototype.hasOwnProperty.call(p,'growth')||!plants[p.crop]||!integer(p.plantedAt)||!integer(p.readyAt)||p.readyAt<=p.plantedAt)return p;changed=true;return {...p,growth:Math.floor(100*Math.max(0,Math.min(1,(step-p.plantedAt)/(p.readyAt-p.plantedAt))))}});const practice=Practice.upgrade(g.practice)||Practice.seed();return changed||practice!==g.practice?{...g,plots,practice}:g}
 function ready(plot){return !!plot&&plot.watered&&plot.growth>=plants[plot.crop].steps}
 function plotProgress(plot){if(!plot)return {grown:0,total:0,left:0,ready:false};const total=plants[plot.crop].steps,grown=Math.min(total,plot.growth),left=total-grown;return{grown,total,left,ready:left===0&&plot.watered}}
 function advance(g){let changed=false;const plots=g.plots.map(p=>{if(!p||!p.watered||ready(p))return p;changed=true;return {...p,growth:Math.min(plants[p.crop].steps,p.growth+1)}});return changed?{...g,plots}:g}
@@ -79,5 +80,5 @@ function evolve(g,a,{step,at,residents}){
 }
 function consumeCarrot(g){if(g.inventory.carrot<1)return null;return {...g,inventory:{...g.inventory,carrot:g.inventory.carrot-1}}}
 function goals(g){return[{name:'Find all four meadow spots',value:Object.keys(g.visited).length,target:4},{name:'Bring in three harvests',value:Math.min(g.stats.harvests,3),target:3},{name:'Craft a keepsake',value:Math.min(g.stats.crafted,1),target:1},{name:'Surprise three friends',value:Math.min(Object.keys(g.friends).length,3),target:3}].map(x=>({...x,done:x.value>=x.target}))}
-return{items,plants,spots,recipes,gifts,seed,valid,upgrade,advance,ready,plotProgress,findPreview,canCraft,hearts,rewardsText,evolve,consumeCarrot,goals};
+return{items,plants,spots,recipes,gifts,seed,chapterSeed,valid,upgrade,advance,ready,plotProgress,findPreview,canCraft,hearts,rewardsText,evolve,consumeCarrot,goals};
 });

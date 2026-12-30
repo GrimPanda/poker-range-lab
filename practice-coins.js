@@ -3,8 +3,9 @@
 'use strict';
 const MIN_MS=30000,PACKET_SIZE=3,DEFAULT_COST=10,OUTCOMES=['win','loss','split'],ACTIONS=['Fold','Call','Raise','Bet','Check'],CARD=/^[AKQJT98765432][♠♥♣♦]$/,ID=/^[a-z0-9-]{1,100}$/i;
 const integer=n=>Number.isSafeInteger(n)&&n>=0;
-function seed(){return{coins:0,earned:0,spent:0,cost:DEFAULT_COST,claims:[]}}
-function valid(w){return !!w&&integer(w.coins)&&integer(w.earned)&&integer(w.spent)&&w.coins===w.earned-w.spent&&Number.isInteger(w.cost)&&w.cost>=1&&w.cost<=20&&Array.isArray(w.claims)&&w.earned===w.claims.length&&w.claims.every(c=>c&&typeof c==='object')&&new Set(w.claims.map(c=>c.id)).size===w.claims.length&&w.claims.every((c,i)=>c&&typeof c.id==='string'&&ID.test(c.id)&&integer(c.at)&&(!i||c.at-w.claims[i-1].at>=MIN_MS))}
+function seed(since=0){return{coins:0,earned:0,spent:0,cost:DEFAULT_COST,claims:[],since:integer(since)?since:0}}
+function upgrade(wallet){return wallet&&!Object.prototype.hasOwnProperty.call(wallet,'since')?{...wallet,since:0}:wallet}
+function valid(w){return !!w&&integer(w.since)&&integer(w.coins)&&integer(w.earned)&&integer(w.spent)&&w.coins===w.earned-w.spent&&Number.isInteger(w.cost)&&w.cost>=1&&w.cost<=20&&Array.isArray(w.claims)&&w.earned===w.claims.length&&w.claims.every(c=>c&&typeof c==='object')&&new Set(w.claims.map(c=>c.id)).size===w.claims.length&&w.claims.every((c,i)=>c&&typeof c.id==='string'&&ID.test(c.id)&&integer(c.at)&&(!i||c.at-w.claims[i-1].at>=MIN_MS))}
 function holeKey(cards){const hole=Array.isArray(cards)?cards.slice(5,7):[];return hole.length===2&&hole.every(x=>typeof x==='string'&&CARD.test(x))&&hole[0]!==hole[1]?hole.slice().sort().join('|'):null}
 function positionOK(p){return typeof p==='string'&&p.length>0&&p.length<40&&p!=='Not selected'}
 function inputEvidence(cards,position,at){const hole=holeKey(cards);return hole&&positionOK(position)&&integer(at)?{hole,position,startedAt:at}:null}
@@ -19,8 +20,8 @@ function qualify(h,at){
  if(!integer(at)||at<terminal.at||at-p.startedAt<MIN_MS)return{ok:false,reason:'Practice hand recorded; no coin because it lasted under 30 seconds.'};
  return{ok:true,reason:'Completed practice hand.'};
 }
-function award(w,h){const at=h?.practice?.sealedAt;if(!integer(at)||!qualify(h,at).ok)return {wallet:w,changed:false,reason:'Hand was not sealed as eligible.'};if(w.claims.some(c=>c.id===h.id))return{wallet:w,changed:false,reason:'This hand was already credited.'};const last=w.claims.at(-1);if(last&&at-last.at<MIN_MS)return{wallet:w,changed:false,reason:'Practice Coins are limited to one per 30 seconds.'};return{wallet:{...w,coins:w.coins+1,earned:w.earned+1,claims:[...w.claims,{id:h.id,at}]},changed:true,reason:'One Practice Coin earned.'}}
+function award(w,h){const at=h?.practice?.sealedAt;if(!integer(at)||at<=w.since||h?.practice?.startedAt<w.since||!qualify(h,at).ok)return {wallet:w,changed:false,reason:'Hand was not sealed as eligible.'};if(w.claims.some(c=>c.id===h.id))return{wallet:w,changed:false,reason:'This hand was already credited.'};const last=w.claims.at(-1);if(last&&at-last.at<MIN_MS)return{wallet:w,changed:false,reason:'Practice Coins are limited to one per 30 seconds.'};return{wallet:{...w,coins:w.coins+1,earned:w.earned+1,claims:[...w.claims,{id:h.id,at}]},changed:true,reason:'One Practice Coin earned.'}}
 function setCost(w,n){n=Number(n);if(!Number.isInteger(n)||n<1||n>20)return {wallet:w,error:'Choose a price from 1 to 20.'};return {wallet:n===w.cost?w:{...w,cost:n},changed:n!==w.cost}}
 function spend(w){if(w.coins<w.cost)return {wallet:w,error:'Not enough Practice Coins for this seed packet.'};return{wallet:{...w,coins:w.coins-w.cost,spent:w.spent+w.cost},changed:true}}
-return{MIN_MS,PACKET_SIZE,DEFAULT_COST,seed,valid,holeKey,inputEvidence,qualify,award,setCost,spend};
+return{MIN_MS,PACKET_SIZE,DEFAULT_COST,seed,upgrade,valid,holeKey,inputEvidence,qualify,award,setCost,spend};
 });
