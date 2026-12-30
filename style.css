@@ -55,3 +55,5 @@
 .range-reset-row{display:flex;align-items:center;gap:8px}.range-reset-row input{flex:1;min-width:0;width:100%}.range-reset-row button{flex:0 0 40px;min-height:40px;padding:0;font-size:23px;line-height:1}
 
 .journal-tabs,.journal-filters{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}.journal-tabs button{flex:1}.journal-tabs button[aria-pressed=true]{background:#285b40;color:#fff}#journalStats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}#journalStats>div{background:#23332b;border-radius:8px;padding:12px}#journalStats strong{display:block;font-size:22px}#journalLog details{padding:8px;border-bottom:1px solid #42554a}#journalLog p{font-size:13px}#dashboard[hidden],#journalPage[hidden],#journalMonth[hidden],#journalMore[hidden]{display:none!important}
+
+.journal-decision{padding:10px 0;border-top:1px solid #344940;margin-top:8px}.journal-decision p{margin:5px 0}.journal-decision small{display:block;line-height:1.4;color:#b8c9c1}
