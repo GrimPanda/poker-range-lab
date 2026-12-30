@@ -29,8 +29,8 @@ $('bluff').textContent=pct;
 $('resultPot').textContent=valid?fmt(p+a):'—';
 $('calcNote').textContent=call?'Required equity applies to a call. Bluff percentage assumes risking the same amount as a pure bluff.':'Pure bluff assumes no equity when called. Call equity is not applicable to a raise.';
 }
-function syncSliders(){const step=Number($('increment').value);for(const id of ['pot','amount']){const s=$(id+'Slider'),n=Math.max(0,Number($(id).value)||0);s.step=step;s.max=Math.max(step*100,Math.ceil(n/step)*step);s.value=n}}
-for(const id of ['pot','amount']){$(id).addEventListener('input',()=>{syncSliders();calculate()});$(id+'Slider').addEventListener('input',e=>{$(id).value=e.target.value;calculate()})}
+function sliderLimit(n,step){let max=Math.max(10000,step*100);while(n>=max){max=max<500000?500000:max*10}return Math.ceil(max/step)*step}function syncSliders(){const step=Number($('increment').value)||100;for(const id of ['pot','amount']){const s=$(id+'Slider'),n=Math.max(0,Number($(id).value)||0);s.step=step;s.max=sliderLimit(n,step);s.value=n}}
+for(const id of ['pot','amount']){$(id).addEventListener('input',()=>{syncSliders();calculate()});$(id+'Slider').addEventListener('input',e=>{$(id).value=e.target.value;calculate()});$(id+'Slider').addEventListener('change',syncSliders)}
 for(const id of ['units','action'])$(id).addEventListener('change',calculate);
 $('increment').addEventListener('change',syncSliders);$('style').value=style;$('style').onchange=e=>{style=e.target.value;try{localStorage.setItem('range-style-level',style)}catch{}adjustSeats()};syncSliders();adjustSeats();calculate();if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('./sw.js').catch(()=>{});
 ;(()=>{
