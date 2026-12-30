@@ -39,3 +39,5 @@
 .coach-top>small{color:#f8d978;font-weight:700;font-size:13px}.coach-top #coachAction{color:#ffe08a}.coach-top #coachAction[data-confidence="standard"]{color:#8cf0b1}.coach-top #coachAction[data-confidence="caution"]{color:#ffe08a}.coach-top #coachAction[data-confidence="input"]{color:#f0eee5}
 
 .coach-top #coachAction[data-confidence]{color:#ffe08a}.coach-top #coachConfidence{color:#d4ded7;font-weight:500;font-size:12px;margin-top:6px}.coach-top #coachAction{overflow-wrap:anywhere}
+
+.coach-top #coachAction[data-confidence="standard"]{color:#8cf0b1}.coach-top #coachAction[data-confidence="caution"]{color:#ffe08a}.coach-top #coachAction[data-confidence="input"]{color:#f0eee5}
