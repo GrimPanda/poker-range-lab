@@ -1,0 +1,25 @@
+'use strict';
+const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm'),{inferHistory}=require('../accounting.js'),{evaluate}=require('../coach.js');
+const base={street:0,seat:6,table:3,blind:300,contribution:0,cost:300,pot:450,hasRecordedAction:false};
+const inf=x=>inferHistory({...base,...x});
+assert.equal(inf({}),'blinds');assert.equal(inf({seat:0,table:9}),'blinds');assert.equal(inf({pot:0}),'blinds');assert.equal(inf({pot:0,seat:6,table:9}),'blind-price');
+assert.equal(inf({pot:750}),'blind-price');assert.equal(inf({pot:200}),'blind-price');assert.equal(inf({hasRecordedAction:true}),'blind-price');
+assert.equal(inf({contribution:100,cost:200}),'blind-price','Do not infer unopened from corrected chip contribution');
+assert.equal(inf({cost:1015}),'raise');assert.equal(inf({seat:7,table:2,contribution:150,cost:150}),'blinds');assert.equal(inf({seat:8,table:2,contribution:300,cost:0}),'blinds');assert.equal(inf({seat:8,table:2,contribution:300,cost:0,pot:750}),'preflop-free');
+const app=fs.readFileSync(__dirname+'/../app.js','utf8'),ranges=fs.readFileSync(__dirname+'/../ranges.js','utf8'),i=app.indexOf('function bands(){'),j=app.indexOf('POS.forEach(',i);
+assert(i>=0&&j>i);
+function model(hand,pos,style){return vm.runInNewContext(ranges+'\nlet pos='+pos+',opener=6,style='+JSON.stringify(style)+';'+app.slice(i,j)+'status('+JSON.stringify(hand)+')')}
+const threeBand=model('T4s',6,'loose'),fullBand=model('T4s',0,'tight'),strong=model('AKs',6,'loose');
+assert.equal(threeBand,'fold');assert.equal(fullBand,'fold');assert.equal(strong,'play');
+const q=(x={})=>evaluate({mode:'learning',history:inf({}),position:6,table:3,activeOpponents:2,seatChosen:true,exact:true,board:0,band:threeBand,hole:['4♦','T♦'],pot:450,cost:300,paid:0,blind:300,unit:'$',...x});
+let d=q();assert.equal(d.action,'Fold');assert.equal(d.amount,0);assert.match(d.reason,/two opponents/);assert.match(d.reason,/first before the flop, but last after/);assert.match(d.reason,/diamonds/);assert.match(d.reason,/ten and four.*far apart/);
+d=q({position:0,table:9,activeOpponents:8,band:fullBand});assert.equal(d.action,'Fold');assert.match(d.reason,/first before the flop.*several players/);
+d=q({band:strong,hole:['A♦','K♦']});assert.equal(d.action,'Raise');assert.equal(d.amount,750);
+d=q({history:'blind-price',pot:750,band:'play',equity:80});assert.equal(d.action,'Call');assert.equal(d.amount,300);
+d=q({history:'blind-price',pot:750,band:'fold'});assert.equal(d.action,'Fold');assert.equal(d.amount,0);
+d=q({history:'blind-price',pot:100,band:'play'});assert.equal(d.confidence,'input');assert.match(d.title,/Check the pot/);
+d=q({history:'blind-price',pot:0,band:'play'});assert.equal(d.confidence,'input');assert.match(d.title,/Enter the total pot/);
+d=q({history:'blinds',position:7,table:2,activeOpponents:1,paid:150,cost:150,band:strong});assert.equal(d.action,'Raise');assert.equal(d.amount,750);
+d=q({history:'preflop-free',position:8,paid:300,cost:0});assert.equal(d.action,'Check');assert.equal(d.amount,0);
+d=q({history:'blind-price',hasRecordedAction:true,band:'fold',pot:750,equity:80});assert.equal(d.action,'Call','Do not reuse opening-range fold once same-street action was recorded');
+console.log('PASS: actual three-handed BTN and full-table UTG T4s ranges, strong AKs, exact standard-blind pot, absent/larger/mismatched pot, heads-up blind, later actions, concise beginner rationale and actionable uncertain price.');

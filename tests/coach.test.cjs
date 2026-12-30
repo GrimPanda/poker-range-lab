@@ -8,7 +8,7 @@ check({position:7},null,null,'input',/posted small blind/);
 check({blind:0},null,null,'input',/big blind/);
 check({stack:1500},null,null,'caution',/Short stack/);
 check({band:'fold'},'Fold',0,'standard');
-check({band:'caution'},null,null,'caution');
+check({band:'caution'},'Fold',0,'caution');
 check({ended:true,result:'win'},null,null,'finished');
 check({exact:false},null,null,'input');
 check({seatChosen:false},null,null,'input');
@@ -41,5 +41,5 @@ assert.deepEqual(actionContext({history:'bet',board:4,cost:300,boardIssue:'turn'
 assert.deepEqual(actionContext({history:'blind-price',board:0,cost:300}).actions,['Call','Raise','Fold']);
 assert.deepEqual(actionContext({history:'preflop-free',board:0,cost:0}).actions,['Check','Raise','Fold']);
 assert.deepEqual(actionContext({history:'facing-price',board:0,cost:1015}).actions,['Call','Raise','Fold']);
-assert.match(q({history:'blind-price',cost:300}).reason,/cannot tell whether somebody limped/);
+assert.match(q({history:'blind-price',cost:300}).title,/Checking the price/);assert.equal(q({history:'blind-price',cost:100,pot:450,equity:90}).action,'Call');
 console.log('PASS: 28 coaching branches plus manual/followed comparison. Ambiguous advice never becomes a journal action.');

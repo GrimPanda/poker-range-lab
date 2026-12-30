@@ -22,6 +22,28 @@ function showCallAmount(history,board,position,cost){
  return FACING.includes(history)||(history==='blinds'&&!board&&(position!==8||num(cost)>0));
 }
 function money(n,units){return units==='BB'?Number(n.toFixed(2))+' BB':'$'+Number(n.toFixed(2))}
+function openingReason(c){
+ if(c.mode==='pro')return '';
+ const table=Number(c.table)||0,opponents=Number(c.activeOpponents)||table-1,seat=c.position,parts=[];
+ if(table===3&&seat===6)parts.push('You only have two opponents. You act first before the flop, but last after it, which gives you more freedom.');
+ else if(table===2&&seat===7)parts.push('You only have one opponent. You act first before the flop, but last after it.');
+ else if(seat===6)parts.push('On the button, you get to see what the others do before deciding after the flop.');
+ else if(table>=4&&seat===9-table)parts.push('You act first before the flop, with several players still to decide, so be selective.');
+ else if(opponents>0&&opponents<=2)parts.push('With only '+opponents+' '+(opponents===1?'opponent':'opponents')+', you can play more hands.');
+ const cards=c.hole;
+ if(Array.isArray(cards)&&cards.length===2&&cards.every(v=>typeof v==='string'&&v.length===2)){
+  const [a,b]=cards,rankWord={A:'ace',K:'king',Q:'queen',J:'jack',T:'ten','9':'nine','8':'eight','7':'seven','6':'six','5':'five','4':'four','3':'three','2':'two'},suitWord={'♠':'spades','♥':'hearts','♣':'clubs','♦':'diamonds'};
+  if(a[0]===b[0])parts.push('Your two cards already make a pair.');
+  else{
+   const together=['A2345','23456','34567','45678','56789','6789T','789TJ','89TJQ','9TJQK','TJQKA'].some(w=>w.includes(a[0])&&w.includes(b[0]));
+   const high=[a[0],b[0]].sort((x,y)=>'AKQJT98765432'.indexOf(x)-'AKQJT98765432'.indexOf(y));
+   if(a[1]===b[1]&&!together)parts.push('Both cards are '+suitWord[a[1]]+', which helps a little for a flush, but the '+rankWord[high[0]]+' and '+rankWord[high[1]]+' are far apart and cannot both be part of the same straight.');
+   else if(a[1]===b[1])parts.push('Both cards are '+suitWord[a[1]]+', which helps a little if more '+suitWord[a[1]]+' appear.');
+   else if(!together)parts.push('The two ranks are far apart and cannot both be part of the same straight.');
+  }
+ }
+ return parts.join(' ');
+}
 function evaluate(c){
  const v=c.history||'unknown',board=c.board||0,learning=c.mode!=='pro',position=c.position,band=c.band;
  const pot=num(c.pot),cost=num(c.cost),paid=num(c.paid),blind=num(c.blind),stack=num(c.stack),unit=c.unit;
@@ -35,7 +57,7 @@ function evaluate(c){
  if(learning&&!c.seatChosen)return input('Choose your seat position','Your position affects which hands are worth playing.');
  if(c.boardIssue==='recorded')return input('Complete or restore the community cards','The tracked betting round is ahead of the entered cards. Restore the missing cards before recording another action; the journal has not been changed.');
  if(c.boardIssue)return input(c.boardIssue==='turn'?'Enter the missing turn card':c.boardIssue==='cards'?'Check the community cards':'Complete the flop cards',c.boardIssue==='turn'?'The river is still in its own slot. Fill the turn before evaluating this hand.':'Enter the three flop cards in order, without duplicates. Keep later cards in their own slots.');
- if(v==='unknown')return input(learning?'Tell us what the other players did':'Choose what happened first',board?'If you can stay in without paying, choose the check option. If you must pay to stay in, choose the bet option.':'If nobody voluntarily paid, choose starting blinds. If someone matched the big blind, choose matched. If someone increased the price, choose raised.');
+ if(v==='unknown')return input(learning?'Enter or confirm the amount to call':'Choose what happened first',learning?'Enter the extra chips shown in your game, or confirm the amount already filled in. If you can check, enter zero.':'Choose the current betting situation.');
  if(board>0&&![3,4,5].includes(board))return input('Enter all three first community cards','The first three cards are dealt together. Enter all of them before choosing what to do.');
  if(board>0&&PRE.includes(v))return input('Choose what happened after the community cards appeared','Choose whether you can check for free or must pay to stay in.');
  if(!board&&['check','bet'].includes(v))return input('Enter the community cards or choose a before-flop option','If the game shows community cards, enter them above. Otherwise choose a before-flop option.');
@@ -51,13 +73,23 @@ function evaluate(c){
   const target=b*(position===7?3:2.5),extra=target-paid;
   if(stack>0&&(stack/b<20||extra>stack))return decision('Short stack — review before raising','A standard opening size may commit too much of your remaining stack. Short-stack strategy requires a different range.');
   if(extra<=0)return decision('Review the posted amount','Your chips already posted meet the illustrative opening size. Recheck the betting history.');
-  return decision('Raise by adding '+money(extra,unit)+' (your total: '+money(target,unit)+')','Add '+money(extra,unit)+' now. The current pot would become '+money(pot+extra,unit)+' before anyone responds. Your hand is in the opening range for this seat. Use the raise sizes available in your game.','standard','Raise',extra);
+  return decision('Raise by adding '+money(extra,unit)+' (your total: '+money(target,unit)+')','Add '+money(extra,unit)+' now. '+(pot>0?'The current pot would become '+money(pot+extra,unit)+' before anyone responds. ':'')+(learning?(openingReason(c)||'These cards are strong enough to play from this seat.'):'Your hand is in the opening range for this seat.')+' Use the raise sizes available in your game.','standard','Raise',extra);
  }
- if(v==='blinds'&&band==='fold')return decision('Usually fold rather than enter','This starting hand is outside the illustrative opening range for this position.','standard','Fold',0);
- if(v==='blinds'&&band==='caution')return decision('Borderline starting hand','The starting-hand reference is marginal; position, opponents and stack sizes matter.');
+ if(v==='blinds'&&band==='fold')return decision(learning?'Fold':'Usually fold rather than enter',learning?((openingReason(c)||'These cards are weak for this seat.')+' Folding avoids paying more with a hand that rarely works well.'):'This starting hand is outside the illustrative opening range for this position.','standard','Fold',0);
+ if(v==='blinds'&&band==='caution')return learning?decision('Fold for now',(openingReason(c)||'These cards are not clearly strong enough to pay for.')+' Folding is the simpler, safer choice while you learn.','caution','Fold',0):decision('Borderline starting hand','The starting-hand reference is marginal; position, opponents and stack sizes matter.');
  if(v==='blinds')return input('Choose a starting hand','Select your cards before evaluating an opening range.');
- if(v==='preflop-free')return decision('You can check for free','You entered zero extra chips. Check if the game offers it; raising depends on the table and your cards. The app cannot determine prior action from zero alone.');
- if(v==='blind-price')return decision('The price is the big blind','The entered amount plus your already-posted chips matches the big blind. Call, raise or fold may be available, but we cannot tell whether somebody limped. Use the betting-history correction if you know only the starting blinds are in the pot.');
+ if(v==='preflop-free')return learning?decision('Check for free','You entered zero extra chips. Checking keeps you in without adding chips. Raise only if you have a good reason and the game lets you.','standard','Check',0):decision('You can check for free','You entered zero extra chips. Check if the game offers it; raising depends on the table and your cards.');
+ if(v==='blind-price'||v==='limp'&&learning&&cost>0){
+  if(!cost)return decision('Check if you can','You entered zero extra chips. Checking keeps you in without adding chips.','caution','Check',0);
+  if(blind>0&&pot>0&&pot+0.005<blind)return input('Check the pot and blind','The entered total pot is smaller than the big blind. Recheck the amounts shown in your game.');
+  if(!c.hasRecordedAction&&(band==='fold'||band==='caution'))return decision('Fold for now',(openingReason(c)||'These cards are not clearly strong enough to pay for.')+' Folding avoids paying extra when you do not know what happened before you.','caution','Fold',0);
+  if(!pot)return input('Enter the total pot','We know how much you need to call. Enter the chips already in the middle so we can compare the price.');
+  if(stack>0&&cost>stack)return input('Check the amount and stack','The call exceeds your entered effective stack. Check the amount your game actually asks for.');
+  if(!Number.isFinite(c.equity))return input('Checking the price of your call','The exact cards are being evaluated. You can also tell us if anyone paid before you.');
+  const required=100*cost/(pot+cost),gap=c.equity-required;
+  if(gap>3)return decision('Call '+money(cost,unit),'With earlier action uncertain, calling is the more cautious way to play this hand. The estimated pot share is above the immediate call price; future betting can change that.','caution','Call',cost);
+  return decision('Fold for now','The estimated value does not clearly exceed the call price. Folding is the conservative choice; it costs nothing more.','caution','Fold',0);
+ }
  if(v==='limp'&&position===8&&cost===0)return decision('Check for free','If nobody raised, you can see the flop without adding chips, or consider raising a strong hand.','standard','Check',0);
  if(v==='check')return decision('You can check for free','You owe nothing. Checking is available. Whether a bet is worthwhile depends on the strength of your hand, the board and your opponents. A draw alone does not make betting the better choice.');
  if(v==='limp')return decision('Consider folding, limping or raising','A limper has entered voluntarily. The unopened-pot chart is background only; position and opponents matter.');

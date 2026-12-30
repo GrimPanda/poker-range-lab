@@ -11,7 +11,7 @@ const src=fs.readFileSync(__dirname+'/../app.js','utf8'),i=src.indexOf(";(()=>{\
 const ji=src.indexOf(";(()=>{const key='kedder-journal-v1'"),jj=src.indexOf('\n',ji),journal=src.slice(ji,jj);
 function harness(snapshot={}){
  const disk=new Map(Object.entries(snapshot.disk||{})),events=new Map(),els=new Map(),classes=new Set();
- const seatContext={seat:snapshot.seat??7,table:9,locked:snapshot.locked||false};
+ const seatContext={seat:snapshot.seat??7,table:snapshot.table??9,locked:snapshot.locked||false};
  class El{
   constructor(){this.children=[];this.listeners={};this.dataset={};this.value='';this.textContent='';this.hidden=false;this.disabled=false}
   append(n){this.children.push(n)}replaceChildren(...n){this.children=n}setAttribute(){}addEventListener(t,f){(this.listeners[t]??=[]).push(f)} dispatchEvent(e){for(const f of this.listeners[e.type]||[])f(e)}
@@ -35,11 +35,11 @@ function harness(snapshot={}){
  const state=()=>JSON.parse(disk.get('kedder-hand-tracker'));
  const db=()=>JSON.parse(disk.get('kedder-journal-v1')||'{"hands":[]}');
  const vals=()=>['heroPosted','pot','amount'].map(k=>Number($(k).value));
- const dump=()=>({disk:Object.fromEntries(disk),seat:seatContext.seat,locked:seatContext.locked,fields:Object.fromEntries(Object.keys(base).map(k=>[k,$(k).value]))});
+ const dump=()=>({disk:Object.fromEntries(disk),seat:seatContext.seat,table:seatContext.table,locked:seatContext.locked,fields:Object.fromEntries(Object.keys(base).map(k=>[k,$(k).value]))});
  const board=cards=>{disk.set('range-exact-cards',JSON.stringify(cards));document.dispatchEvent(new Event('exact-cards-changed'))};
  return {$,change,seat,state,db,vals,dump,board};
 }
-let h=harness();assert.deepEqual(h.vals(),[300,900,300],'Auto blind and prefilled price do not add chips to entered pot');assert.equal(h.$('betHistory').value,'unknown','Prefill does not prove betting history');
+let h=harness();assert.deepEqual(h.vals(),[300,900,300],'Auto blind and prefilled price do not add chips to entered pot');assert.equal(h.$('betHistory').value,'blinds','Exact pot and expected contribution show starting blinds');
 h.change('betHistory','blinds');assert.deepEqual(h.vals(),[300,900,300]);assert(!h.$('quickCall').hidden);assert(!h.$('quickFold').hidden);
 h.$('quickCall').onclick();assert.deepEqual(h.vals(),[600,1200,0]);assert.equal(h.state().contributionMode,'recorded');assert.equal(h.db().hands[0].actions[0].paid,300);assert.equal(h.db().hands[0].actions[0].amount,300);assert.equal(h.db().hands[0].actions[0].comparison,'different');
 h=harness(h.dump());assert.deepEqual(h.vals(),[600,1200,0],'Refresh must not repost the blind');
@@ -77,9 +77,12 @@ h=harness(h.dump());assert.deepEqual(h.vals(),[500,2500,1015]);assert.equal(h.$(
 h.$('quickFold').onclick();assert.deepEqual(h.vals(),[500,2500,0]);assert.equal(h.db().hands[0].actions[0].amount,0);assert.equal(h.db().hands[0].actions[0].paid,500);
 h.$('undoAction').onclick();assert.deepEqual(h.vals(),[500,2500,1015]);assert.equal(h.$('betHistory').value,'raise');assert.equal(h.state().historyMode,'auto');
 h.$('newTrackedHand').onclick();assert.deepEqual(h.vals(),[0,0,0]);assert.equal(h.state().callMode,'auto');assert.equal(h.state().historyMode,'auto');assert.equal(h.$('betHistory').value,'unknown');
-h=harness();h.$('confirmCallAmount').onclick();assert.equal(h.$('betHistory').value,'blind-price','Equal blind price does not imply no limpers');assert.equal(h.state().callMode,'manual');assert.deepEqual(h.vals(),[300,900,300]);h.change('betHistory','blinds');assert.equal(h.state().historyMode,'manual');h.change('amount','700');assert.equal(h.$('betHistory').value,'raise');assert.equal(h.state().historyMode,'auto');h.change('betHistory','reraise');h.change('amount','800');assert.equal(h.$('betHistory').value,'reraise','Explicit compatible detail retained');h.$('useAutoHistory').onclick();assert.equal(h.$('betHistory').value,'raise');
-h=harness({seat:8});assert.deepEqual(h.vals(),[600,900,0]);h.$('confirmCallAmount').onclick();assert.equal(h.$('betHistory').value,'preflop-free');assert.deepEqual(allowed(h)(),['Check','Raise','Fold']);
+h=harness({fields:{pot:'1000'}});h.$('confirmCallAmount').onclick();assert.equal(h.$('betHistory').value,'blind-price','Larger pot and equal blind price do not prove no callers');assert.equal(h.state().callMode,'manual');assert.deepEqual(h.vals(),[300,1000,300]);h.change('betHistory','blinds');assert.equal(h.state().historyMode,'manual');h.change('amount','700');assert.equal(h.$('betHistory').value,'raise');assert.equal(h.state().historyMode,'auto');h.change('betHistory','reraise');h.change('amount','800');assert.equal(h.$('betHistory').value,'reraise','Explicit compatible detail retained');h.$('useAutoHistory').onclick();assert.equal(h.$('betHistory').value,'raise');
+h=harness({seat:8});assert.deepEqual(h.vals(),[600,900,0]);h.$('confirmCallAmount').onclick();assert.equal(h.$('betHistory').value,'blinds');assert.deepEqual(allowed(h)(),['Check','Raise','Fold']);
 h=harness({seat:6});h.board(flop);h.change('amount','0');assert.equal(h.$('betHistory').value,'check');assert.deepEqual(allowed(h)(),['Check','Bet','Fold']);h.change('amount','1015');assert.equal(h.$('betHistory').value,'bet');assert.equal(h.$('amount').value,'1015');assert.deepEqual(allowed(h)(),['Call','Raise','Fold']);
+h=harness({seat:6,table:3,fields:{bigBlindSize:'300',pot:'450'}});assert.equal(h.$('betHistory').value,'blinds');assert.deepEqual(h.vals(),[0,450,300]);h.change('amount','300');assert.equal(h.$('betHistory').value,'blinds');assert.equal(h.state().historyMode,'auto');h.change('pot','750');assert.equal(h.$('betHistory').value,'blind-price');h.change('pot','450');assert.equal(h.$('betHistory').value,'blinds');
+h=harness({seat:6,table:3,fields:{bigBlindSize:'300',pot:'0'}});assert.equal(h.$('betHistory').value,'unknown');h.change('amount','300');assert.equal(h.$('betHistory').value,'blinds');
+console.log('PASS: BTN three-handed first decision, matching pot and blind prefill infer unopened action; larger pot reverts to uncertain price, no history guess on unconfirmed missing pot.');
 console.log('PASS: direct call amount (BB1000/SB500/owed1015), clear separation, sticky manual amount, inferred unknown/raised/free/price context, explicit correction and re-raise preservation, Fold zero, undo/refresh/new hand, postflop zero and positive.');
 console.log('PASS: context-sensitive actions and Fold zero-add across quick, custom stale amount, recommended and known blind; prior amount preserved, no duplicate on refresh.');
 console.log('PASS: single-card street correction preserves prior chips/history and journal; turn gap with river retains later round until corrected.');

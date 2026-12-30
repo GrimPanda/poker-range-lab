@@ -185,17 +185,19 @@ function refreshCoach(){
  const set=(id,t)=>{const e=$(id);if(e.textContent!==t)e.textContent=t};
  set('simpleHand',!exact?'Choose your two cards':draw?.current|| (board&&made!=='—'?made:hero[0][0]===hero[1][0]?'Pocket pair':hero[0][1]===hero[1][1]?'Two cards of the same suit':'Two cards of different suits'));
  const decision=KedderCoach.evaluate({
-  mode:mode.value,seatChosen:seat.value!=='',position:pos,band:selected?status(selected):null,board,boardIssue:info.issue||(document.body.classList.contains('board-round-conflict')?'recorded':''),exact,
+  mode:mode.value,seatChosen:seat.value!=='',position:pos,table:seatContext.table,activeOpponents:players,hole:hero,hasRecordedAction:document.body.classList.contains('has-recorded-action'),band:selected?status(selected):null,board,boardIssue:info.issue||(document.body.classList.contains('board-round-conflict')?'recorded':''),exact,
   history:v,pot:fieldValue('pot'),cost:fieldValue('amount'),paid:fieldValue('heroPosted'),
   blind:fieldValue('bigBlindSize'),stack:fieldValue('effectiveStack'),unit:$('units').value,
   calculatorAction:$('action').value,equity:parseFloat($('actualEquity').textContent),
   ended:document.body.classList.contains('tracked-hand-ended'),result:$('handResult').value
  });
  set('historyHelp',decision.historyHelp);set('heldAction',decision.reference||'Starting-hand reference only');
+ const previousTitle=$('coachAction').textContent;
  set('coachAction',decision.title);set('coachReason',decision.reason);
+ $('historyQuickQuestion').hidden=!learning||v!=='blind-price'||!exact||!selected||status(selected)!=='play'||board>0||document.body.classList.contains('has-recorded-action')||document.body.classList.contains('tracked-hand-ended');
  set('coachConfidence',({finished:'No further action needed',input:'More information needed',standard:'Guidance: Standard poker practice',caution:'Guidance: Use caution'})[decision.confidence]);
  const confidence=$('coachAction').dataset.confidence,box=$('coachReasonBox');
- if(confidence!==decision.confidence)box.open=!learning||decision.confidence!=='standard';
+ if(confidence!==decision.confidence||previousTitle!==decision.title)box.open=!learning||decision.confidence!=='standard'||v==='blinds'&&!board;
  $('coachAction').dataset.confidence=decision.confidence;
  return decision;
 }
@@ -216,7 +218,7 @@ function refreshCoach(){
  function cards(){try{const c=JSON.parse(KedderStorage.getItem('range-exact-cards')||'[]');return Array.isArray(c)?c:[]}catch{return []}}
  function boardInfo(){return KedderHandEval.boardInfo(cards())}
  function street(){return boardInfo().street}
- function context(){return {street:state.street,seat:seatContext.seat,blind:KedderNumeric.value(blind),history:history.value}}
+ function context(){return {street:state.street,seat:seatContext.seat,table:seatContext.table,blind:KedderNumeric.value(blind),pot:KedderNumeric.value(pot),hasRecordedAction:state.hasRecordedAction,history:history.value}}
  function contribution(){return $('appMode').value==='pro'?num(paid):state.contributionMode==='recorded-unknown'?null:state.contributionMode==='auto'?KedderAccounting.forcedContribution(context()):num(paid)}
  function setHistory(v){if(v===history.value)return;const before=writing;writing=true;try{history.value=v;history.dispatchEvent(new Event('change',{bubbles:true}))}finally{writing=before}}
  function inferCurrent(){const info=boardInfo();return KedderAccounting.inferHistory({...context(),street:info.street,boardValid:info.valid&&info.street>=state.street,contribution:contribution(),cost:KedderNumeric.value(amount)})}
@@ -226,14 +228,15 @@ function refreshCoach(){
   if(state.contributionMode==='auto'&&num(paid)!==(own??0))set(paid,own??0);
   if(state.callMode==='auto'){
    // A starting-blind price is a convenience prefill, never proof of actual betting history.
-   const v=history.value,initial=!state.hasRecordedAction&&state.street===0&&state.historyMode==='auto'&&v==='unknown';
+   const v=history.value,initial=!state.hasRecordedAction&&state.street===0&&state.historyMode==='auto'&&['unknown','blinds','blind-price'].includes(v);
    const due=KedderAccounting.forcedCall({...context(),history:initial?'blinds':v,contribution:own});if(num(amount)!==(due??0))set(amount,due??0);
+   if(initial&&num(pot)>0&&inferCurrent()==='blinds')setHistory('blinds');else if(initial&&v==='blinds')setHistory('unknown');
   }else if(state.historyMode==='auto')setHistory(inferCurrent());
  }
  function markAmount(){if(writing)return;state.callMode='manual';const inferred=inferCurrent();if(state.historyMode!=='manual'||!KedderAccounting.historyCompatible(history.value,inferred,seatContext.seat))state.historyMode='auto';paint()}
- function paintHistory(){const h=history.value,labels={unknown:'Enter or confirm the amount shown in your game',blinds:'Only starting blinds',limp:'Big blind matched, no raise',raise:'Facing an increased price',reraise:'Facing a re-raise',check:'Free check available',bet:'Facing a bet or raise','blind-price':'At the big-blind price (limpers unknown)','facing-price':'Facing a call (earlier action unknown)','preflop-free':'Free check available before the flop'};
+ function paintHistory(){const h=history.value,labels={unknown:'Enter or confirm the amount shown in your game',blinds:'Only the starting blinds',limp:'Someone already paid the big blind',raise:'Facing an increased price',reraise:'Facing another raise',check:'Free check available',bet:'Facing a bet or raise','blind-price':'Call matches the big blind','facing-price':'You need to call; earlier action unknown','preflop-free':'Free check available before the flop'};
   $('historySummary').textContent=labels[h]||labels.unknown;
-  $('historySource').textContent=state.historyMode==='manual'?'You selected this situation. Adjust it if the game shows something different.':state.callMode==='manual'?'Based on your entered call amount. Earlier raise count and opponent actions are not assumed.':num(amount)>0?'Starting-blind estimate. Confirm it only if it matches the amount shown in your game.':'Enter the exact extra amount shown in your game, or confirm zero if you can check.';
+  $('historySource').textContent=state.historyMode==='manual'?'You selected this situation.':h==='blinds'?(num(pot)>0?'The pot matches the small and big blind.':'You act first before the flop.') :h==='blind-price'?(num(blind)>0&&num(pot)>num(blind)*1.5+0.005?'There are extra chips beyond the usual blinds. Someone may have paid, or there may be extra required chips.':'We do not know whether anyone else has paid.'):state.callMode==='manual'?'Based on the amount you entered.':num(amount)>0?'Starting-blind estimate. Confirm it if it matches your game.':'Enter the extra amount shown in your game, or confirm zero if you can check.';
   $('confirmCallAmount').hidden=state.ended||state.callMode==='manual';
  }
  function snapshot(){state.undo={past:state.past,street:state.street,ended:state.ended,result:state.result||'',pot:num(pot),paid:num(paid),amount:num(amount),history:history.value,contributionMode:state.contributionMode,callMode:state.callMode,historyMode:state.historyMode,hasRecordedAction:state.hasRecordedAction,pastIncomplete:state.pastIncomplete}}
@@ -245,7 +248,7 @@ function refreshCoach(){
  function paint(){
   if(painting||transition)return;painting=true;
   try{
-   document.body.classList.toggle('tracked-hand-ended',!!state.ended);
+   document.body.classList.toggle('tracked-hand-ended',!!state.ended);document.body.classList.toggle('has-recorded-action',!!state.hasRecordedAction);
    syncAuto();paintHistory();
    const info=boardInfo(),conflict=info.valid&&info.street<state.street;document.body.classList.toggle('board-round-conflict',conflict);
    const own=contribution(),p=proposed(),owing=num(amount),finished=state.ended,boardBlocked=!info.valid||conflict,ctx=actionContext(),actions=ctx.actions;
@@ -288,6 +291,7 @@ function refreshCoach(){
  function markHistory(){if(!writing&&!transition)state.historyMode=history.value==='unknown'?'auto':'manual';$('actualActionOverride').checked=false;updateActualActions(actionContext())}
  history.addEventListener('input',markHistory);history.addEventListener('change',markHistory);
  $('confirmCallAmount').onclick=markAmount;$('useAutoHistory').onclick=()=>{state.historyMode='auto';setHistory('unknown');paint()};
+ $('onlyBlindsQuick').onclick=()=>{history.value='blinds';history.dispatchEvent(new Event('change',{bubbles:true}))};$('someonePaidQuick').onclick=()=>{history.value='limp';history.dispatchEvent(new Event('change',{bubbles:true}))};
  $('actualAction').addEventListener('change',()=>{const name=$('actualAction').value;if(name==='Call'&&num(amount)>0)$('actualAmount').value=num(amount);else $('actualAmount').value=0;showActualAmount()});
  $('recordActual').onclick=()=>{const name=$('actualAction').value,n=['Check','Fold'].includes(name)?0:Number(fieldValue('actualAmount'));if(name&&!$('actualActionOverride').checked&&!actionContext().actions.includes(name)){note.textContent='Choose an action offered for this situation, or use the correction option if your game differs.';return}if(!name||!Number.isFinite(n)||n<0||(!['Check','Fold'].includes(name)&&n<=0)){note.textContent='Choose an action and enter the positive extra amount if you paid chips.';return;}if(recordAction({name,n},'custom')){$('actualAction').value='';$('actualAmount').value=0;showActualAmount()}};
  $('useAutoPosted').onclick=()=>{if(state.hasRecordedAction||state.street>0)return;state.contributionMode='auto';paint()};
