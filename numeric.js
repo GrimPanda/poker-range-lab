@@ -20,7 +20,7 @@ function attach(el){
   const valid=raw!==''&&Number.isFinite(Number(raw))&&el.validity.valid;
   const next=kind==='clear'&&optional?'':kind==='cancel'||!valid?current.original:raw;
   sessions.delete(el);toggle(false);el.value=next;
-  if(next!==current.original){el.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('change',{bubbles:true}))}
+  if(next!==current.original){el.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('change',{bubbles:true}))}else if((kind==='commit'&&valid)||(kind==='clear'&&optional)){el.dispatchEvent(new Event('numeric-commit',{bubbles:true}))}
  }
  el.addEventListener('focus',()=>{if(sessions.has(el))return;sessions.set(el,{original:el.value});el.value='';toggle(true)});
  // Draft changes are deliberately not sent to calculator, tracker or storage.

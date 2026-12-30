@@ -38,6 +38,7 @@ x.el.focus();x.type('-10');x.el.validity.valid=false;x.el.blur();assert.equal(x.
 x.el.focus();x.type('0');x.done.dispatchEvent(new E('click',{trusted:true}));assert.equal(x.saved,'0');assert.equal(x.el.value,'0');
 x.el.focus();x.type('12.5');assert.equal(x.emit('keydown',{key:'Tab'}),true);x.el.blur();assert.equal(x.saved,'12.5');
 x.el.focus();x.type('300');x.emit('change');x.el.blur();assert.equal(x.saved,'300');
+let equalCommit=0;x.el.addEventListener('numeric-commit',()=>equalCommit++);x.el.focus();x.type('300');x.emit('keydown',{key:'Enter'});assert.equal(equalCommit,1);
 x.el.focus();x.type('900');x.doc.dispatchEvent(new E('pointerdown',{target:new El(x.doc),trusted:true}));assert.equal(x.saved,'900');
 x.el.focus();x.type('450');x.emit('beforeinput',{inputType:'insertLineBreak'});assert.equal(x.saved,'450');
 x.el.focus();x.el.value='0';x.el.dispatchEvent(new E('input'));assert.equal(x.saved,'0','programmatic update wins');
@@ -46,5 +47,5 @@ const html=fs.readFileSync(__dirname+'/../index.html','utf8'),app=fs.readFileSyn
 const fields=html.match(/<input\b[^>]*type="number"[^>]*>/g);
 assert.equal(fields.length,6);for(const f of fields){assert.match(f,/enterkeyhint="done"/);assert.match(f,/inputmode="decimal"/)}
 assert.match(app,/const fieldValue=id=>KedderNumeric.value/);assert.match(app,/ids.map\(id=>\[id,fieldValue\(id\)\]\)/);assert.match(app,/KedderNumeric.install\(document\)/);
-assert.match(sw,/numeric.js\?v=1.61/);assert(html.indexOf('id="simplePosition"')<html.indexOf('id="coachAction"'));assert.match(html,/id="historyExamples"/);assert.match(html,/id="handResultDetails"/);
+assert.match(sw,/numeric.js\?v=1.62/);assert(html.indexOf('id="simplePosition"')<html.indexOf('id="coachAction"'));assert.match(html,/id="historyExamples"/);assert.match(html,/id="handResultDetails"/);
 console.log('PASS: all six amount fields, transactional focus clear, no persistence until commit, Done/Enter/Tab/blur/IME, escape/invalid restore, intentional zero and optional Clear, programmatic updates, disclosure and cache wiring.');
