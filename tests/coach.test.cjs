@@ -1,4 +1,4 @@
-const assert=require('node:assert/strict'),{evaluate,compare}=require('../coach.js');
+const assert=require('node:assert/strict'),{evaluate,compare,actionContext}=require('../coach.js');
 const base={mode:'learning',seatChosen:true,position:6,band:'play',board:0,exact:true,history:'blinds',pot:150,cost:0,paid:0,blind:100,stack:10000,unit:'$',calculatorAction:'call',equity:NaN};
 const q=x=>evaluate({...base,...x});
 const check=(changes,action,amount,confidence,title)=>{let r=q(changes);assert.equal(r.action,action,JSON.stringify(changes));assert.equal(r.amount,amount);assert.equal(r.confidence,confidence);if(title)assert.match(r.title,title);return r};
@@ -31,4 +31,11 @@ check({history:'raise',pot:150,cost:50,equity:40,stack:20},null,null,'input');
 check({mode:'pro',exact:false,band:'play',blind:0,cost:100},'Raise',250,'standard');
 check({mode:'pro',history:'raise',cost:50,calculatorAction:'raise',equity:50},null,null,'input');
 assert.equal(compare(q({}),{name:'Raise',n:250}),'followed');assert.equal(compare(q({}),{name:'Raise',n:300}),'different');assert.equal(compare(q({}),{name:'Call',n:100}),'different');assert.equal(compare(q({history:'limp'}),{name:'Fold',n:0}),'unspecified');
+assert.deepEqual(actionContext({history:'bet',board:3,cost:525}).actions,['Call','Raise','Fold']);
+assert.deepEqual(actionContext({history:'bet',board:3,cost:525,stack:300}).actions,['Call','Fold']);
+assert.equal(actionContext({history:'bet',board:3,cost:525,stack:300}).quickCall,false);
+assert.deepEqual(actionContext({history:'check',board:3,cost:525}).actions,['Check','Bet','Fold']);
+assert.deepEqual(actionContext({history:'blinds',board:0,position:8,seatChosen:true,cost:0}).actions,['Check','Raise','Fold']);
+assert.deepEqual(actionContext({history:'raise',board:0,cost:0}).actions,['Fold']);
+assert.deepEqual(actionContext({history:'bet',board:4,cost:300,boardIssue:'turn'}).actions,[]);
 console.log('PASS: 28 coaching branches plus manual/followed comparison. Ambiguous advice never becomes a journal action.');

@@ -16,7 +16,7 @@ d=q({position:8,paid:600,cost:300});assert.equal(d.action,null);assert.match(d.t
 d=q({paid:0,blind:0});assert.equal(d.confidence,'input');assert.match(d.title,/posted small blind/);
 d=q({blind:600,cost:200});assert.equal(d.action,null);assert.match(d.title,/Check the amount owed/);
 d=q({history:'raise',position:6,paid:0,pot:900,cost:300,blind:300});assert.equal(d.action,'Call');assert.equal(d.amount,300);assert(showCallAmount('raise',0,6,300));
-d=q({history:'check',board:3,cost:0});assert.match(d.title,/Check or consider betting/);assert(!showCallAmount('check',3,7,0));
+d=q({history:'check',board:3,cost:0});assert.match(d.title,/You can check for free/);assert(!showCallAmount('check',3,7,0));
 assert(!showCallAmount('blinds',3,7,300));assert(!showCallAmount('unknown',0,7,300));
 const appSource=fs.readFileSync(__dirname+'/../app.js','utf8'),htmlSource=fs.readFileSync(__dirname+'/../index.html','utf8');
 assert(appSource.includes("const ids=['pot','amount','units','increment','action']"),'Persistent calculator amount removed');
