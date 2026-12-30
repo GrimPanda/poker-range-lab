@@ -278,3 +278,210 @@
   .pig-house-dialog .garden-bed small{font-size:14px}
 }
 @media(max-width:360px){.pig-house-dialog .jobs-choice-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.pig-house-dialog .pig-house-tabs button{font-size:13px}}
+
+/* v1.76 — practice poker interface. All decorative effects are scoped to poker, not the cottage. */
+main>header .header-mode-row{padding:2px 0}
+main>header .header-mode-row h1{font-weight:800;letter-spacing:-.035em;color:#eef7f5}
+main>header .header-mode{font-size:13px;color:#d7e4e2;font-weight:650}
+main>.journal-tabs{gap:7px;margin:9px 0 11px;padding:4px;background:#172525;border:1px solid #3c5152;border-radius:13px}
+main>.journal-tabs button{min-height:44px;border-radius:9px;border-color:transparent;background:transparent;color:#bbd1d1;font-weight:650;font-size:15px}
+main>.journal-tabs button[aria-pressed=true]{background:linear-gradient(135deg,#305658,#234448);color:#f1fbfa;border:1px solid #709c9d;box-shadow:inset 0 1px #ffffff15,0 2px 7px #07121344}
+#dashboard{--poker-surface:#192b2a;--poker-ink:#eaf3f1;--poker-muted:#bfd0cd;--poker-accent:#a7d8d8;--poker-edge:#426360;gap:10px}
+#dashboard .dash-panel{background:linear-gradient(150deg,#1d302d,#152522 80%);border-color:#3b5551;border-radius:13px;box-shadow:0 5px 16px #0a141a38}
+#dashboard .dash-panel[data-panel=settings]{background:#1f2d33;border-color:#4c666e}
+#dashboard .panel-bar{padding:3px 6px;gap:4px}
+#dashboard .panel-toggle{font-size:16px;min-height:48px;letter-spacing:.005em;color:#edf6f3;padding:8px 10px}
+#dashboard .panel-arrow{display:grid;place-items:center;width:26px;height:26px;border-radius:7px;background:#213e3b;border:1px solid #466966;font-size:19px;line-height:1;color:#c4e2e0}
+#dashboard .panel-body{padding:5px 10px 12px}
+#dashboard .dash-panel .calculator{background:transparent;padding:4px 2px;margin:0}
+#dashboard label{color:#e4eeee}
+#dashboard .calculator small,#dashboard .field-help small,#dashboard #seatContextHint{color:var(--poker-muted);letter-spacing:normal}
+#dashboard .field-help{margin:3px 0 0;padding:2px 0 0}
+#dashboard .field-help>summary,#dashboard .journal-actual>summary{font-size:13px;color:#b7dcd8;min-height:34px;line-height:1.35;padding:7px 2px}
+#dashboard .field-help[open]>summary,#dashboard .journal-actual[open]>summary{color:#e1f2ee}
+#dashboard .field-help[open]{padding-bottom:5px}
+#dashboard .field-help small,#dashboard .field-help p{font-size:13px;line-height:1.45}
+#dashboard .calculator input[type=number],#dashboard select{background:#122321;color:#f3faf7;border-color:#587571;border-radius:9px;min-height:46px}
+#dashboard .calculator input[type=number]{font-size:17px;font-weight:650;font-variant-numeric:tabular-nums}
+#dashboard .calculator input[type=number]:focus,#dashboard select:focus-visible{border-color:#bde2eb;outline:2px solid #bde2eb;outline-offset:2px}
+#dashboard button:focus-visible,main>.journal-tabs button:focus-visible,#journalPage button:focus-visible,#cardPicker button:focus-visible{outline:2px solid #bde2eb;outline-offset:3px}
+#dashboard button:not(.cell):not(.seat-choice):not(.card-slot):not(.card-slot-clear),#journalPage>.journal-filters button{border-radius:9px}
+#dashboard button:not(:disabled):not(.card-slot):not(.panel-grip),main>.journal-tabs button,#journalPage button:not(:disabled),#cardPicker button:not(:disabled){touch-action:manipulation}
+#dashboard .card-slot,#dashboard .panel-grip{touch-action:none!important}
+#dashboard button:disabled{cursor:default}
+#dashboard .card-entry{display:grid;gap:5px}
+#dashboard .card-entry h3{font-size:15px;margin:3px 0;color:#e2efeb;letter-spacing:.005em}
+#dashboard .card-entry .calc-line{gap:8px;align-items:center}
+#dashboard #clearBoard{min-height:44px;padding:6px 10px;background:#223c39;border-color:#516e69;color:#dceae8;font-size:13px}
+#dashboard .card-slots{margin:4px 0 8px;gap:7px}
+#dashboard #heroSlots{justify-content:center}
+#dashboard #heroSlots .card-slot-wrap{flex:0 1 88px;max-width:88px}
+#dashboard #boardSlots{justify-content:center}
+#dashboard #boardSlots .card-slot-wrap{flex:1 1 0;max-width:95px}
+#dashboard .card-slot-wrap>.card-slot{width:100%;position:relative;aspect-ratio:5/6;border-radius:10px;border:1px dashed #78918b;background:linear-gradient(150deg,#233f39,#162b28);color:#c1d7d1;box-shadow:inset 0 0 0 3px #182f2c,0 2px 5px #08151355;font-size:clamp(13px,3.5vw,18px);font-weight:650;min-height:56px}
+#dashboard .card-slot-wrap>.card-slot:not(.filled)::after{content:'';position:absolute;inset:6px;pointer-events:none;border:1px solid #65817e45;border-radius:6px}
+#dashboard .card-slot-wrap>.card-slot.filled{background:linear-gradient(145deg,#fffdf7 0,#eeeae0 85%);border:1px solid #b9c6ba;color:#18302b;box-shadow:0 4px 9px #03110d58,inset 0 0 0 2px #ffffffa0;font-size:clamp(21px,5.6vw,39px);letter-spacing:-.08em;line-height:1}
+#dashboard .card-slot-wrap>.card-slot.filled.red-card{color:#ad263d}
+#dashboard .card-slot-clear{border-radius:8px;width:44px;max-width:100%;height:44px;min-height:44px;font-size:17px;color:#c5d9d5}
+#dashboard .card-slot-clear:hover,#dashboard .card-slot-clear:focus-visible{background:#3e302e;color:#ffe1d9}
+#dashboard .seat-visual{padding:8px 9px 5px;background:#142724;border-color:#426561;border-radius:12px;margin-bottom:4px}
+#dashboard .seat-visual legend{font-size:14px;color:#e3f0ec}
+#dashboard .seat-table-toolbar strong{font-size:15px;color:#e5f3ee;font-variant-numeric:tabular-nums}
+#dashboard .seat-table-toolbar button{background:linear-gradient(150deg,#2b4949,#1a3334);color:#dceff0;border-color:#6c8688;min-width:44px;min-height:44px}
+#dashboard .seat-table-toolbar button:disabled{background:#243331;border-color:#465955;color:#9aacaa}
+#dashboard .seat-table{height:240px;max-width:470px}
+#dashboard .seat-table:not(:has(.seat-choice:nth-of-type(5))){height:185px;max-width:380px}
+#dashboard .seat-felt{background:radial-gradient(ellipse at 45% 38%,#347c70,#1d584d 75%);box-shadow:inset 0 0 0 3px #9dcdb855,inset 0 0 18px #123d3b88,0 0 0 4px #37665d,0 4px 0 6px #1d332f,0 8px 14px #06151266}
+#dashboard .seat-felt strong{font-size:13px;color:#f0f8ee}
+#dashboard .seat-felt small{font-size:11px;color:#d7e9d8}
+#dashboard .seat-choice{min-height:44px!important;background:linear-gradient(155deg,#30505c,#203845)!important;border-color:#7798a4!important;box-shadow:0 3px 5px #040d1370!important}
+#dashboard .seat-choice[aria-pressed=true]{background:linear-gradient(150deg,#365e5b,#23463e)!important;border-color:#c1e3b6!important;box-shadow:0 0 0 2px #b8e0ad35,0 4px 8px #040d1360!important}
+#dashboard .seat-choice[aria-pressed=true] .seat-marker{color:#e9ffdb}
+#dashboard .seat-choice:not([aria-pressed=true]):disabled{opacity:.75}
+#dashboard .seat-table-note,#dashboard #seatContextHint{font-size:13px;line-height:1.4;color:#d0e1dc;margin:6px 0}
+#dashboard .quick-inputs{display:grid;grid-template-columns:minmax(0,1fr);gap:9px}
+#dashboard .quick-inputs>*{min-width:0}
+#dashboard #callGroup,#dashboard #potField{border:1px solid #587c7b;border-radius:12px;padding:11px;background:linear-gradient(145deg,#23413f,#1b302e 85%);gap:5px;box-shadow:inset 0 1px #ccece811,0 3px 8px #0b1f1c44}
+#dashboard #potField{background:linear-gradient(145deg,#34392f,#222e28);border-color:#77785a}
+#dashboard #callField,#dashboard #potField>.calc-line{flex-direction:column;align-items:stretch;gap:7px}
+#dashboard .poker-amount-heading{display:flex;align-items:center;gap:9px;min-width:0;line-height:1.25}
+#dashboard .poker-amount-heading label{min-width:0;font-size:15px;color:#eff6f3;font-weight:700;overflow-wrap:anywhere}
+#dashboard #callField .poker-amount-heading label,#dashboard #potField .poker-amount-heading label{font-size:17px}
+#dashboard .poker-chip-stack{--chip-face:#80b3bd;--chip-rim:#365e6b;--chip-glint:#d3f3eb;position:relative;flex:0 0 30px;width:30px;height:26px;display:inline-block;vertical-align:middle;pointer-events:none;filter:drop-shadow(0 2px 2px #03131477)}
+#dashboard .poker-chip-stack.chip-pot{--chip-face:#d8bf83;--chip-rim:#8c7042;--chip-glint:#fff2c1}
+#dashboard .poker-chip-stack.chip-posted,#dashboard .poker-chip-stack.chip-blind{--chip-face:#a2c6a7;--chip-rim:#536f58;--chip-glint:#e7f4d9}
+#dashboard .poker-chip-stack.chip-stack{--chip-face:#b8b2d6;--chip-rim:#6d6489;--chip-glint:#f2e7ff}
+#dashboard .poker-chip-stack i{position:absolute;left:1px;top:1px;display:block;width:28px;height:13px;border:1px solid var(--chip-rim);border-radius:50%;background:repeating-conic-gradient(from 15deg,var(--chip-face) 0 30deg,var(--chip-glint) 30deg 43deg,var(--chip-face) 43deg 62deg);box-shadow:0 3px 0 var(--chip-rim),inset 0 1px var(--chip-glint)}
+#dashboard .poker-chip-stack i::after{content:'';position:absolute;inset:2px 5px;border:1px solid var(--chip-rim);border-radius:50%;background:var(--chip-face)}
+#dashboard .poker-chip-stack i:nth-child(1){top:11px;z-index:1}
+#dashboard .poker-chip-stack i:nth-child(2){top:6px;z-index:2}
+#dashboard .poker-chip-stack i:nth-child(3){top:1px;z-index:3}
+#dashboard #callField .range-reset-row,#dashboard #potField .range-reset-row,#dashboard #callField .range-reset-row:has(.numeric-editing),#dashboard #potField .range-reset-row:has(.numeric-editing){width:100%;gap:6px}
+#dashboard #callField input[type=number],#dashboard #potField input[type=number]{text-align:center;font-size:25px;font-weight:750;letter-spacing:.015em;min-height:54px;background:#142524}
+#dashboard #potField input[type=number]{background:#202a24}
+#dashboard .range-reset-row button:not(.numeric-edit-button){width:44px;min-width:44px;min-height:44px;flex-basis:44px;background:#24413e;color:#d8ece7;border-color:#577674;font-size:23px}
+#dashboard #potField .range-reset-row button:not(.numeric-edit-button){background:#3b4031;border-color:#7c8062;color:#f1e6c7}
+#dashboard .numeric-entry>button.numeric-edit-button{background:#355b5c;border-color:#80a7a9;color:#fff}
+#dashboard .slider-precision{margin:3px 0 1px;gap:7px}
+#dashboard .slider-precision button{min-width:44px;background:linear-gradient(150deg,#2b4b49,#203a38);border-color:#658480;color:#e7f5f0;font-size:25px}
+#dashboard #potField .slider-precision button{background:linear-gradient(150deg,#414837,#323b2d);border-color:#818568;color:#f3e9cb}
+#dashboard .calculator input[type=range]{height:36px;min-height:36px;accent-color:#a4d5d8;cursor:pointer}
+#dashboard #potField input[type=range]{accent-color:#d7bf87}
+#dashboard .slider-step-note{font-size:12px;line-height:1.4;color:#c0d3ce;margin:0 1px 2px}
+#dashboard #callHelp{font-size:13px;line-height:1.45;color:#d3e3df;margin:0 1px 2px}
+#dashboard #confirmCallAmount{background:#355759;color:#f0faf8;border-color:#7ea0a1;min-height:44px;font-size:14px;font-weight:750}
+#dashboard #bigBlindSize,#dashboard #effectiveStack{margin:5px 0 3px}
+#dashboard #blindField,#dashboard .quick-inputs>.advanced-field:not(.field-help){padding:7px 3px 2px}
+#dashboard #blindField small,#dashboard .quick-inputs>.advanced-field small{font-size:13px;line-height:1.4}
+#dashboard .contribution-display{border:1px solid #59796a;background:#203932;padding:10px;margin-top:1px;border-radius:11px}
+#dashboard .contribution-display>span{flex:1;min-width:0;font-size:14px;line-height:1.35;color:#e4eee3}
+#dashboard .contribution-display>strong{font-size:22px;line-height:1.1;color:#d6edcf;font-variant-numeric:tabular-nums;white-space:normal;text-align:right;overflow-wrap:anywhere}
+#dashboard #postedStatus{font-size:13px;color:#c2d4ce;line-height:1.4}
+#dashboard #historyAutoStatus{background:#172d2c;border-color:#4c716e;border-radius:10px;padding:10px}
+#dashboard #historyAutoStatus .street-badge{display:inline-block;color:#b6e0df;border:1px solid #5b7d79;background:#274441;border-radius:6px;padding:3px 7px;margin:0 0 4px;font-size:12px;font-weight:750}
+#dashboard #historyAutoStatus strong{font-size:15px;color:#eaf3f1;line-height:1.4}
+#dashboard #historyAutoStatus small{font-size:13px;line-height:1.45}
+#dashboard .coach-top{border:1px solid #759999;border-radius:13px;background:linear-gradient(150deg,#243f3f,#1b302f);box-shadow:inset 0 1px #d6eceb15,0 4px 10px #0b1c1c45;padding:13px}
+#dashboard .coach-top>small{font-size:13px;letter-spacing:.02em;color:#bedad9}
+#dashboard .coach-top #coachAction{font-size:23px;line-height:1.25}
+#dashboard .coach-top #coachAction[data-confidence=standard]{color:#b8e7d0}
+#dashboard .coach-top #coachAction[data-confidence=caution]{color:#f2d49b}
+#dashboard .coach-top #coachAction[data-confidence=input]{color:#edf5f2}
+#dashboard .coach-top #coachConfidence{font-size:13px;line-height:1.4;color:#c8dcd8}
+#dashboard .coach-top #coachReason{font-size:14px;color:#e0e9e5;line-height:1.5}
+#dashboard .coach-top .hand-summary{font-size:14px;color:#d1e3e0;margin:0 0 9px}
+#dashboard #simpleHand{font-size:16px;color:#f2f8f5}
+#dashboard .draw-hints{background:#21392f;border-color:#668f77;border-radius:10px}
+#dashboard .draw-hints>strong{font-size:15px;color:#c9eaca}
+#dashboard .draw-hints #drawLines p{font-size:15px}
+#dashboard #handTracker{margin-top:9px;padding-top:10px;border-color:#587a75}
+#dashboard .primary-tracker-row,#dashboard .tracker-buttons{gap:7px}
+#dashboard .primary-tracker-row button,#dashboard .tracker-buttons button,#dashboard .override-row button{min-height:48px;line-height:1.3;padding:8px 10px;font-size:14px;font-weight:700}
+#dashboard #confirmAction:not(:disabled){background:linear-gradient(145deg,#31585b,#24484c);border-color:#87b0b1;color:#f1fcfa;box-shadow:inset 0 1px #d6eeed20}
+#dashboard #confirmAction[data-action="Fold"]:not(:disabled){background:linear-gradient(145deg,#4d4548,#393238);border-color:#a58b95;color:#fff0ed}
+#dashboard #handTracker button:disabled{opacity:1;background:#263837;color:#a7babc;border-color:#506766}
+#dashboard .override-row>button{background:#263c3a;border-color:#69817d;color:#e0efeb}
+#dashboard .override-row>#quickFold{background:#40383b;color:#f2dbdf;border-color:#9a8188}
+#dashboard .quick-overrides>small,#dashboard #trackerNote,#dashboard .journal-saved{font-size:13px;color:#c9dcda;line-height:1.4}
+#dashboard .quick-overrides>small{font-weight:650}
+#dashboard .practice-hand-status{background:#292e3c;border-color:#615b7e;color:#dbd4e8;font-size:13px;line-height:1.4;padding:8px}
+#dashboard .journal-actual{margin:3px 0 0;padding-top:4px;border-top:1px solid #486865}
+#dashboard #actualActionDetails>summary{font-size:14px}
+#dashboard #odds{background:#122624;border:1px solid #476966;border-radius:12px}
+#dashboard #odds .metric{padding:8px;background:#203a37;border:1px solid #496c67;border-radius:8px;min-width:0}
+#dashboard .metric strong{font-variant-numeric:tabular-nums;font-size:23px;color:#c8e6df;overflow-wrap:anywhere}
+#dashboard #odds .metric small{font-size:12px;line-height:1.35;text-transform:none}
+#dashboard #odds .poker-chip-stack{transform:scale(.8);transform-origin:center left;flex-basis:24px}
+#dashboard .cell{border-radius:4px;min-width:0}
+#dashboard .cell:not(.yes):not(.caution){background:#324441}
+#dashboard .cell.yes{background:#247253}
+#dashboard .cell.caution{background:#b99c60;color:#171b16}
+#dashboard .legend{font-size:13px;color:#d4e3df}
+#cardPicker #pickerWheel{background:radial-gradient(circle at center,#365e5c 0,#1a3937 36%,#152321 85%);border:2px solid #9bc3c0;box-shadow:0 0 0 6px #7cb3ad25,0 14px 50px #000b}
+#cardPicker .radial-target{background:linear-gradient(145deg,#fffef6,#e7ebe3);border-color:#adc2b9;box-shadow:0 4px 8px #07141180}
+#cardPicker .radial-target.hovered{border-color:#87d4d4;box-shadow:0 0 0 3px #9de4e099,0 5px 10px #06171488}
+#cardPicker .radial-target:disabled{opacity:.3}
+#cardPicker #pickerCenter{font-weight:750;color:#effbf7}
+#cardPicker #pickerCancel,#cardPicker #pickerClear{min-height:44px;padding:8px 12px}
+#journalPage>h2{font-size:25px;color:#e1efee;letter-spacing:-.02em;margin:12px 0}
+#journalPage #journalStats{gap:7px}
+#journalPage #journalStats>div{background:linear-gradient(140deg,#253b3b,#1d2f2e);border:1px solid #456462;border-radius:10px;padding:10px;min-width:0}
+#journalPage #journalStats small{font-size:12px;letter-spacing:normal;color:#c4d7d4;line-height:1.3}
+#journalPage #journalStats strong{font-size:23px;color:#e4f3ee;font-variant-numeric:tabular-nums}
+#journalPage #journalLog details{background:#1b2f2c;border:1px solid #405c58;border-radius:10px;margin:8px 0;padding:10px}
+#journalPage #journalLog summary{min-height:32px;line-height:1.4;color:#dcece6}
+#journalPage #journalLog .journal-decision strong{color:#d7e9e2;font-size:15px}
+#journalPage>.journal-filters button{padding:6px 12px;min-height:44px}
+@media(min-width:600px){
+  #dashboard .quick-inputs{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  #dashboard .quick-inputs>*{grid-column:1/-1}
+  #dashboard .quick-inputs>#callGroup,#dashboard .quick-inputs>#potField{grid-column:auto;align-self:start}
+  #dashboard .card-entry{display:grid;grid-template-columns:minmax(0,188px) minmax(0,1fr);column-gap:12px;row-gap:4px;align-items:start}
+  #dashboard .card-entry>h3{grid-column:1;grid-row:1;align-self:center}
+  #dashboard .card-entry>.calc-line{grid-column:2;grid-row:1}
+  #dashboard .card-entry>#heroSlots{grid-column:1;grid-row:2}
+  #dashboard .card-entry>#boardSlots{grid-column:2;grid-row:2}
+  #dashboard .card-entry>#cardsHelp{grid-column:1/-1;grid-row:3}
+  #journalPage #journalStats{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(max-width:599px){
+  #dashboard .panel-body{padding:5px 8px 9px}
+  #dashboard .card-slots{gap:5px}
+  #dashboard #heroSlots .card-slot-wrap{flex-basis:72px;max-width:72px}
+  #dashboard #boardSlots .card-slot-wrap{max-width:75px}
+  #dashboard .seat-table{height:242px}
+  #dashboard .seat-table:not(:has(.seat-choice:nth-of-type(5))){height:182px}
+  #dashboard #callGroup,#dashboard #potField{padding:9px}
+  #dashboard .coach-top{padding:10px}
+}
+@media(max-width:380px){
+  #dashboard .card-slot-wrap>.card-slot{font-size:13px;min-height:52px}
+  #dashboard .card-slot-wrap>.card-slot.filled{font-size:21px}
+  #dashboard .seat-table{height:248px}
+  #dashboard .seat-table:not(:has(.seat-choice:nth-of-type(5))){height:182px}
+  #dashboard .poker-amount-heading{gap:7px}
+  #dashboard .primary-tracker-row button,#dashboard .tracker-buttons button,#dashboard .override-row button{font-size:13px;padding:8px 6px}
+}
+@media(hover:hover){
+  #dashboard button:not(:disabled):not(.seat-choice):not(.card-slot):not(.cell):hover,main>.journal-tabs button:hover,#journalPage button:not(:disabled):hover{filter:brightness(1.09)}
+  #dashboard .card-slot:hover,#dashboard .seat-choice:not(:disabled):hover{border-color:#cadecc!important;filter:brightness(1.07)}
+}
+@media(prefers-reduced-motion:no-preference){
+  #dashboard button:not(:disabled),main>.journal-tabs button,#journalPage button:not(:disabled),#cardPicker .radial-target:not(:disabled){transition:scale .13s ease,background-color .13s ease,border-color .13s ease,box-shadow .13s ease}
+  #dashboard button:not(:disabled):not(.cell):not(.panel-grip):active,main>.journal-tabs button:active,#journalPage button:not(:disabled):active,#cardPicker .radial-target:not(:disabled):active{scale:.965;filter:brightness(1.12)}
+  #dashboard #callGroup:focus-within .chip-call,#dashboard #potField:focus-within .chip-pot{animation:chip-focus 260ms ease-out}
+  @keyframes chip-focus{0%,100%{transform:translateY(0)}50%{transform:translateY(-2px)}}
+}
+@media(prefers-reduced-motion:reduce){#dashboard button,main>.journal-tabs button,#journalPage button,#cardPicker .radial-target,#dashboard .poker-chip-stack{transition:none!important;animation:none!important}}
+
+/* Decorative, original vector badges preserve all text labels. */
+#dashboard .panel-toggle{justify-content:flex-start;gap:9px}
+#dashboard .panel-arrow{margin-left:auto;flex:0 0 26px}
+#dashboard .poker-panel-icon{display:grid;place-items:center;flex:0 0 33px;width:33px;height:33px;border-radius:9px;background:linear-gradient(150deg,#335b55,#22413c);border:1px solid #5d8278;color:#b9ded2;box-shadow:inset 0 1px #d3f6e31c;pointer-events:none}
+#dashboard .poker-panel-icon svg{width:21px;height:21px}
+#dashboard [data-panel=bet] .poker-panel-icon{background:linear-gradient(150deg,#55533e,#3a4335);border-color:#8d8969;color:#e2d3a7}
+#dashboard [data-panel=settings] .poker-panel-icon{background:linear-gradient(150deg,#405560,#2a3b43);border-color:#718b95;color:#cddfe3}
+#dashboard .card-slot-wrap>.card-slot:not(.filled){background-image:radial-gradient(ellipse at center,#294a43,#192c29 75%),repeating-linear-gradient(45deg,#d9f0d81a 0 1px,transparent 1px 7px)}
+@media(max-width:380px){#dashboard .poker-panel-icon{width:30px;height:30px;flex-basis:30px}#dashboard .panel-toggle{gap:7px;font-size:15px}}
+
+body.tracked-hand-ended #dashboard .coach-top #coachAction[data-confidence]{color:#e0ebe7}

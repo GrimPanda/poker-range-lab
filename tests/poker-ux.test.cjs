@@ -1,0 +1,16 @@
+const assert=require('node:assert/strict'),fs=require('node:fs');
+const h=fs.readFileSync(__dirname+'/../index.html','utf8'),s=fs.readFileSync(__dirname+'/../style.css','utf8'),p=s.slice(s.indexOf('/* v1.76 — practice poker interface.'));
+const index=id=>h.indexOf('id="'+id+'"');
+assert(index('callField')<index('potField'));assert(index('potField')<index('blindField'));assert(index('blindField')<index('historyCorrection'));
+const ids=[...h.matchAll(/id="([^"]+)"/g)].map(x=>x[1]);assert.equal(ids.length,new Set(ids).size);
+for(const id of ['amount','pot','heroPosted','bigBlindSize','effectiveStack','actualAmount','amountSlider','potSlider','amountResetRange','potResetRange','confirmCallAmount','confirmAction','quickFold','newTrackedHand','undoAction','simplePosition','quickMode','journalTab','pigHouseDialog'])assert(ids.includes(id));
+assert.equal((h.match(/class="poker-chip-stack[^"]+" aria-hidden="true"><i><\/i><i><\/i><i><\/i><\/span>/g)||[]).length,7);
+assert.equal((h.match(/class="poker-panel-icon" aria-hidden="true"/g)||[]).length,8);
+assert.match(h,/<label id="amountLabel" for="amount">How much do you need to call\?<\/label>/);
+assert.match(h,/<label for="pot">Current total pot<\/label>/);
+assert.match(p,/#dashboard \.card-slot,#dashboard \.panel-grip\{touch-action:none!important\}/);
+assert.match(p,/@media\(prefers-reduced-motion:reduce\)/);
+assert.match(p,/#dashboard \.quick-inputs\{display:grid;grid-template-columns:minmax\(0,1fr\)/);
+assert.match(p,/#dashboard \.quick-inputs>#callGroup,#dashboard \.quick-inputs>#potField\{grid-column:auto/);
+assert(!p.includes('.pig-house-dialog'));
+console.log('PASS: decorative accessible icons only, no lost input/control IDs, amount order matches keyboard order, card drag preserved, responsive layering and motion opt-out, cottage scope protected.');
