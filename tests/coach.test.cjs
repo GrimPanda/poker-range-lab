@@ -38,4 +38,8 @@ assert.deepEqual(actionContext({history:'check',board:3,cost:525}).actions,['Che
 assert.deepEqual(actionContext({history:'blinds',board:0,position:8,seatChosen:true,cost:0}).actions,['Check','Raise','Fold']);
 assert.deepEqual(actionContext({history:'raise',board:0,cost:0}).actions,['Fold']);
 assert.deepEqual(actionContext({history:'bet',board:4,cost:300,boardIssue:'turn'}).actions,[]);
+assert.deepEqual(actionContext({history:'blind-price',board:0,cost:300}).actions,['Call','Raise','Fold']);
+assert.deepEqual(actionContext({history:'preflop-free',board:0,cost:0}).actions,['Check','Raise','Fold']);
+assert.deepEqual(actionContext({history:'facing-price',board:0,cost:1015}).actions,['Call','Raise','Fold']);
+assert.match(q({history:'blind-price',cost:300}).reason,/cannot tell whether somebody limped/);
 console.log('PASS: 28 coaching branches plus manual/followed comparison. Ambiguous advice never becomes a journal action.');

@@ -21,6 +21,6 @@ assert(!showCallAmount('blinds',3,7,300));assert(!showCallAmount('unknown',0,7,3
 const appSource=fs.readFileSync(__dirname+'/../app.js','utf8'),htmlSource=fs.readFileSync(__dirname+'/../index.html','utf8');
 assert(appSource.includes("const ids=['pot','amount','units','increment','action']"),'Persistent calculator amount removed');
 assert(appSource.includes("recordAction({name,n},'custom')"),'Manual action journal path changed');
-assert(appSource.includes("['callField','amountSlider','amountPrecision','amountStepNote']"),'Amount controls must show/hide together');
-assert(htmlSource.includes('id="actualAmount"'));assert(htmlSource.includes('<option>Call</option>'));
+assert(appSource.includes("['callField','amountSlider','amountPrecision','amountStepNote']"),'All related amount controls remain available');
+assert(htmlSource.indexOf('id="callField"')<htmlSource.indexOf('id="historyCorrection"'));assert.match(htmlSource,/How much do you need to call\?/);assert.match(htmlSource,/Enter the extra chips the game asks for/);assert(htmlSource.includes('id="actualAmount"'));assert(htmlSource.includes('<option>Call</option>'));
 console.log('PASS: SB 300/600/300 explicit and inferred, SB 150/300/150, BTN/UTG full blind, BB check and positive stale recovery, real raise, postflop no bet, manual Call and amount persistence.');

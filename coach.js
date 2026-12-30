@@ -1,8 +1,8 @@
 /* Single, side-effect-free coaching decision model. Browser and Node tests. */
 (function(root,factory){const api=factory();if(typeof module==='object'&&module.exports)module.exports=api;else root.KedderCoach=api})(typeof globalThis!=='undefined'?globalThis:this,function(){
 'use strict';
-const PRE=['blinds','limp','raise','reraise'];
-const FACING=['raise','reraise','bet','limp'];
+const PRE=['blinds','limp','raise','reraise','blind-price','facing-price','preflop-free'];
+const FACING=['raise','reraise','bet','limp','blind-price','facing-price'];
 const HISTORY_HELP={
  unknown:'Tell us what happened before you act. A pot containing blinds is not necessarily a raised pot.',
  blinds:'Blinds are compulsory bets. Matching the big blind is limping; raising is opening.',
@@ -10,7 +10,10 @@ const HISTORY_HELP={
  raise:'A raise increases the price to stay in the hand. Calling a raise is different from opening.',
  reraise:'A re-raise increases an earlier raise. It can suggest stronger hands, but is not proof.',
  check:'Checking means passing without betting when nothing is owed.',
- bet:'After the flop, compare your hand, board, price and opponent tendencies.'
+ bet:'After the flop, compare your hand, board, price and opponent tendencies.',
+ 'blind-price':'The current call price matches the big blind. This does not tell us whether someone already limped.',
+ 'facing-price':'The entered extra amount is known, but the earlier betting history cannot be determined from that amount alone.',
+ 'preflop-free':'You entered zero because the game lets you check. Raising depends on the situation and the game’s available actions.'
 };
 const num=v=>Math.max(0,Number(v)||0);
 // A forced big blind can be owed even though nobody raised. Keep the
@@ -53,10 +56,12 @@ function evaluate(c){
  if(v==='blinds'&&band==='fold')return decision('Usually fold rather than enter','This starting hand is outside the illustrative opening range for this position.','standard','Fold',0);
  if(v==='blinds'&&band==='caution')return decision('Borderline starting hand','The starting-hand reference is marginal; position, opponents and stack sizes matter.');
  if(v==='blinds')return input('Choose a starting hand','Select your cards before evaluating an opening range.');
+ if(v==='preflop-free')return decision('You can check for free','You entered zero extra chips. Check if the game offers it; raising depends on the table and your cards. The app cannot determine prior action from zero alone.');
+ if(v==='blind-price')return decision('The price is the big blind','The entered amount plus your already-posted chips matches the big blind. Call, raise or fold may be available, but we cannot tell whether somebody limped. Use the betting-history correction if you know only the starting blinds are in the pot.');
  if(v==='limp'&&position===8&&cost===0)return decision('Check for free','If nobody raised, you can see the flop without adding chips, or consider raising a strong hand.','standard','Check',0);
  if(v==='check')return decision('You can check for free','You owe nothing. Checking is available. Whether a bet is worthwhile depends on the strength of your hand, the board and your opponents. A draw alone does not make betting the better choice.');
  if(v==='limp')return decision('Consider folding, limping or raising','A limper has entered voluntarily. The unopened-pot chart is background only; position and opponents matter.');
- if(['raise','reraise','bet'].includes(v)){
+ if(['raise','reraise','bet','facing-price'].includes(v)){
   if(!pot||!cost)return input('Enter the pot and extra amount to call','We need both amounts to compare the price of staying in.');
   if(stack>0&&cost>stack)return input('Check the amount and effective stack','The call exceeds your entered effective stack. Recheck the amounts and any side pots.');
   if(!c.exact||!Number.isFinite(c.equity)||(!learning&&c.calculatorAction!=='call'))return input('Evaluate the price of calling','Enter exact pocket cards and the extra amount owed, then estimate the share of the pot needed to call.');
@@ -73,9 +78,9 @@ function actionContext(c){
  if(c.ended||c.boardIssue)return{actions:[],quickCall:false,kind:'blocked'};
  const h=c.history||'unknown',board=Number(c.board)||0,cost=num(c.cost),stack=num(c.stack),canRaise=!stack||stack>cost;
  if(board>0&&h==='check')return{actions:['Check','Bet','Fold'],quickCall:false,kind:'free-postflop'};
- if(!board&&['blinds','limp'].includes(h)&&c.seatChosen&&c.position===8&&cost===0)return{actions:['Check','Raise','Fold'],quickCall:false,kind:'free-big-blind'};
- if((!board&&['blinds','limp','raise','reraise'].includes(h)||board>0&&h==='bet')&&cost>0)return{actions:['Call',...(canRaise?['Raise']:[]),'Fold'],quickCall:!stack||stack>=cost,kind:'facing'};
- if(!board&&['blinds','limp','raise','reraise'].includes(h)||board>0&&h==='bet')return{actions:['Fold'],quickCall:false,kind:'price-missing'};
+ if(!board&&cost===0&&(h==='preflop-free'||['blinds','limp'].includes(h)&&c.seatChosen&&c.position===8))return{actions:['Check','Raise','Fold'],quickCall:false,kind:'free-big-blind'};
+ if((!board&&['blinds','limp','raise','reraise','blind-price','facing-price'].includes(h)||board>0&&h==='bet')&&cost>0)return{actions:['Call',...(canRaise?['Raise']:[]),'Fold'],quickCall:!stack||stack>=cost,kind:'facing'};
+ if(!board&&['blinds','limp','raise','reraise','blind-price','facing-price'].includes(h)||board>0&&h==='bet')return{actions:['Fold'],quickCall:false,kind:'price-missing'};
  return{actions:['Fold'],quickCall:false,kind:'unknown'};
 }
 function compare(decision,actual){if(!decision?.action)return'unspecified';return decision.action===actual.name&&Math.abs(decision.amount-actual.n)<0.005?'followed':'different'}

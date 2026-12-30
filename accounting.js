@@ -16,9 +16,26 @@ function forcedCall({street,history,blind,contribution}){
  if(bb===null||contribution===null)return null;
  return Math.max(0,bb-contribution);
 }
-function migrate({contributionMode,callMode,hasRecordedAction,street,ended,locked,paid,cost,pastIncomplete}){
- const recorded=Boolean(hasRecordedAction??(street>0||locked||ended));
- return {contributionMode:['auto','manual','recorded','recorded-unknown'].includes(contributionMode)?contributionMode:recorded?'recorded':paid>0?'manual':'auto',callMode:['auto','manual'].includes(callMode)?callMode:cost>0?'manual':'auto',hasRecordedAction:recorded,pastIncomplete:Boolean(pastIncomplete)};
+function inferHistory({street,boardValid=true,seat,blind,contribution,cost}){
+ if(!boardValid||cost===''||cost==null||!Number.isFinite(Number(cost))||Number(cost)<0)return 'unknown';
+ const a=Number(cost),bb=positive(blind),own=contribution;
+ if(street>0)return a>0?'bet':'check';
+ if(a===0)return 'preflop-free';
+ if(bb!==null&&(a>bb+0.005||(own!==null&&a+own>bb+0.005)))return 'raise';
+ if(bb!==null&&own!==null&&Math.abs(a+own-bb)<=0.005)return 'blind-price';
+ return 'facing-price';
 }
-return {forcedContribution,forcedCall,migrate};
+function historyCompatible(manual,inferred,seat){
+ if(manual===inferred)return true;
+ if(inferred==='raise')return manual==='reraise';
+ if(inferred==='blind-price')return ['blinds','limp'].includes(manual);
+ if(inferred==='preflop-free')return seat===8&&['blinds','limp'].includes(manual);
+ if(inferred==='facing-price')return ['blinds','limp','raise','reraise'].includes(manual);
+ return false;
+}
+function migrate({contributionMode,callMode,historyMode,history,hasRecordedAction,street,ended,locked,paid,cost,pastIncomplete}){
+ const recorded=Boolean(hasRecordedAction??(street>0||locked||ended));
+ return {contributionMode:['auto','manual','recorded','recorded-unknown'].includes(contributionMode)?contributionMode:recorded?'recorded':paid>0?'manual':'auto',callMode:['auto','manual'].includes(callMode)?callMode:cost>0?'manual':'auto',historyMode:['auto','manual'].includes(historyMode)?historyMode:history&&history!=='unknown'?'manual':'auto',hasRecordedAction:recorded,pastIncomplete:Boolean(pastIncomplete)};
+}
+return {forcedContribution,forcedCall,inferHistory,historyCompatible,migrate};
 });
