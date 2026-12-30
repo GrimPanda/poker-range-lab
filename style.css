@@ -41,3 +41,5 @@
 .coach-top #coachAction[data-confidence]{color:#ffe08a}.coach-top #coachConfidence{color:#d4ded7;font-weight:500;font-size:12px;margin-top:6px}.coach-top #coachAction{overflow-wrap:anywhere}
 
 .coach-top #coachAction[data-confidence="standard"]{color:#8cf0b1}.coach-top #coachAction[data-confidence="caution"]{color:#ffe08a}.coach-top #coachAction[data-confidence="input"]{color:#f0eee5}
+
+#handTracker{border-top:1px solid #668c77;margin-top:12px;padding-top:10px}#trackerTotals{font-size:13px;margin-bottom:8px}.tracker-buttons{display:flex;gap:6px;margin-top:8px}#trackerNote{display:block;margin-top:8px}#confirmAction:not(:disabled){background:#285b40;color:#e4ffec}#handTracker button:disabled{opacity:.45}
