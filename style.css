@@ -1005,7 +1005,7 @@ body.tracked-hand-ended #dashboard .coach-top #coachAction[data-confidence]{colo
 #pigHouseDialog .garden-forage-title{font-size:15px;line-height:1.2}
 #pigHouseDialog .garden-forage-close{min-width:44px;min-height:44px;padding:0;background:#f4e8c8;color:#584d32;border:1px solid #c5af7c;border-radius:9px;font-size:20px}
 #pigHouseDialog .garden-forage-progress{width:100%;height:12px;accent-color:#7a9d50}
-#pigHouseDialog .garden-forage-prompt,#pigHouseDialog .garden-forage-feedback,#pigHouseDialog .garden-forage-dirt{font-size:12px;line-height:1.35;margin:0}
+#pigHouseDialog .garden-forage-panel .garden-forage-prompt,#pigHouseDialog .garden-forage-panel .garden-forage-feedback,#pigHouseDialog .garden-forage-panel .garden-forage-dirt{font-size:13px;line-height:1.4;margin:0;color:#30482a!important}
 #pigHouseDialog .garden-forage-feedback{padding:5px 7px;background:#fff1cd;border:1px solid #cfb778;border-radius:7px}
 #pigHouseDialog .garden-forage-choices{display:flex;flex-direction:column;gap:6px}
 #pigHouseDialog .garden-forage-choice{min-height:44px;padding:5px 6px;border-radius:9px;border:1px solid #a6b777;background:#fdf6da;color:#344b29;font-weight:750;font-size:13px;line-height:1.2;white-space:normal;overflow-wrap:anywhere}
