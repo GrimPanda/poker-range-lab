@@ -1049,3 +1049,11 @@ body.tracked-hand-ended #dashboard .coach-top #coachAction[data-confidence]{colo
 #pigHouseDialog .room3d-family-panel[data-animating=true] .room3d-family-body,#pigHouseDialog .room3d-family-panel[data-animating=true]>button{display:none}
 #pigHouseDialog .room3d-family-station{background:#ecd1bb;border:2px solid #bf927c;border-radius:16px;color:#805140;display:grid;place-items:center;pointer-events:auto;touch-action:manipulation}
 #pigHouseDialog .room3d-family-station small{font-size:9px}
+
+/* Keep the garden market legible without competing with the walking controls. */
+#pigHouseDialog .garden-field-head .garden-field-market{color:#34552b;background:#e6efca;border-color:#9caf73}
+@media(max-width:500px){
+ #pigHouseDialog .garden-field .garden-field-head{flex-wrap:wrap;justify-content:flex-start}
+ #pigHouseDialog .garden-field-head strong{flex:1 0 auto}
+ #pigHouseDialog .garden-field .garden-field-activity{flex:1 1 80px;max-width:none}
+}
