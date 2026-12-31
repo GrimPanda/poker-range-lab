@@ -693,3 +693,21 @@ body.tracked-hand-ended #dashboard .coach-top #coachAction[data-confidence]{colo
 #pigHouseDialog .room3d-stock[role=button]{cursor:pointer;pointer-events:auto;touch-action:none}
 
 #pigHouseDialog .room3d-material-grid[hidden]{display:none!important}
+/* Staged decoration changes: preview only until confirmed. */
+.room-decor-pending{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:#f2e6c8;border:1px solid #c6a978;border-radius:10px;padding:8px}
+.room-decor-pending[hidden]{display:none}
+.room-decor-pending-text{grid-column:1/-1;margin:0;font-size:13px;font-weight:700;color:#59452d}
+.pig-house-dialog .room-decor-pending .room-decor-btn{min-height:44px;font-size:13px}
+.pig-house-dialog .room-decor-pending .room-decor-btn:first-of-type{background:#547342;color:#fff;border-color:#436037}
+.room-decor-name,.room-decor-help,.room-decor-notice{font-size:12px}
+.room-decor-marker-label{font-size:11px}
+.room-decor-marker.room-decor-preview-marker{background:#f7d878;color:#40351e;border:2px solid #fff8d7;box-shadow:0 0 0 4px #e6b64299}
+.room-decor-preview-object{pointer-events:none;outline:2px dashed #f4d57e;opacity:.93}
+.room-decor-faded{opacity:.15!important;pointer-events:none!important}
+.room-decor-paper-preview .room3d-wall{background:var(--room-decor-preview-paper)}
+.room-decor-active .room3d-world{pointer-events:none}
+.room-decor-active .room-decor-chip{min-height:60px}
+.room-decor-active.room3d-stage{height:clamp(245px,42dvh,385px);min-height:245px}
+.pig-house-dialog .room-decor-slots .room-decor-btn{min-height:44px;font-size:12px}
+.pig-house-dialog .room-decor-cats .room-decor-btn{min-height:44px;font-size:12px}
+@media(max-width:480px){.room-decor-active.room3d-stage{height:clamp(235px,40dvh,335px);min-height:235px}.room-decor-pending{padding:5px;gap:4px}.room-decor-name{font-size:11px}}
