@@ -890,3 +890,6 @@ body.tracked-hand-ended #dashboard .coach-top #coachAction[data-confidence]{colo
 
 /* v1.99.1: avoid a redundant disabled row in the floating shortage palette. The fallback retains it. */
 #pigHouseDialog .garden-in-world[data-no-seeds=true] .garden-action-tools{display:none}#pigHouseDialog .garden-field-viewport[data-palette-open=true]>.world-gesture-cue{opacity:0}#pigHouseDialog .garden-in-world{scrollbar-width:thin}
+
+/* v1.99.2: deliberate restart after a saved harvest. */
+#pigHouseDialog .garden-harvest-prompt[hidden]{display:none!important}#pigHouseDialog .garden-harvest-prompt{margin:0;padding:8px;border:1px solid #abc188;border-radius:9px;background:#e7f0d1;color:#395b2e;text-align:center;font-size:12px;font-weight:700;line-height:1.3}

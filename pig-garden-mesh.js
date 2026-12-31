@@ -91,7 +91,7 @@ function smoothOutdoorCamera(previous,next,dt=33,gesture=false){if(!previous||pr
 function projectTargets(scene,cam,w,h){const vp=M.mul(M.perspective(cam.fov,w/h,cam.near,cam.far||50),M.view(cam.eye,cam.center));return scene.targets.map(t=>{const p=M.project(vp,t.p,w,h),corners=[[-1,-1],[-1,1],[1,-1],[1,1]].flatMap(([dx,dz])=>[.12,.45].map(y=>M.project(vp,[t.x+dx*(t.wx+.06),y,t.z+dz*(t.wz+.065)],w,h))).filter(Boolean),xx=corners.map(c=>c.x),yy=corners.map(c=>c.y);return p&&corners.length&&(cam.mode!=='walk'||p.x>=0&&p.x<=w&&p.y>=0&&p.y<=h)?{...t,x:p.x,y:p.y,radius:cam.mode==='walk'?Math.min(33,Math.max(21,(Math.max(...xx)-Math.min(...xx))/2)):Math.max(21,(Math.max(...xx)-Math.min(...xx))/2),depth:p.depth,bounds:{left:Math.min(...xx),right:Math.max(...xx),top:Math.min(...yy),bottom:Math.max(...yy)}}:null}).filter(Boolean)}
 // Ephemeral miniature tools, anchored to the selected canonical bed. Time is
 // normalized by action duration, not the game clock, and never changes garden state.
-const FX_DURATION=Object.freeze({prep:780,plant:850,water:960,tend:600,harvest:940}),seenFxObjects=new WeakSet();
+const FX_DURATION=Object.freeze({prep:3600,plant:850,water:3200,tend:600,harvest:940}),seenFxObjects=new WeakSet();
 function effectDuration(kind){return Object.prototype.hasOwnProperty.call(FX_DURATION,kind)?FX_DURATION[kind]:0}
 function effectPieces(scene,effect,progress=.5){const bed=scene?.targets?.find(t=>t.index===effect?.index);if(!bed||!effectDuration(effect.kind)||!Number.isFinite(progress)||progress<0||progress>=1)return[];const {x,z,wx}=bed,p=[],k=Math.min(1,wx/.68),u=clamp(progress,0,1),ease=t=>{t=clamp(t,0,1);return t*t*(3-2*t)},enter=ease(u/.19),leave=ease((u-.78)/.22),lift=(1-enter+leave)*.18;
  function add(mesh,c,dx,y,dz,sx,sy,sz,a=0,roll=0){const m=M.trs(x+dx*k,y,z+dz*k,sx*k,sy*k,sz*k,a);if(roll){const c=Math.cos(roll),s=Math.sin(roll);for(const i of [0,4,8]){const q=m[i],r=m[i+1];m[i]=q*c-r*s;m[i+1]=q*s+r*c}}p.push({mesh,color:col(c),model:m})}
@@ -100,20 +100,30 @@ function effectPieces(scene,effect,progress=.5){const bed=scene?.targets?.find(t
  function tool(dx,y,dz,roll){const c=Math.cos(roll),s=Math.sin(roll),point=(a,b,d=0)=>[dx+a*c-b*s,y+(a*s+b*c)*k,dz+d];return{point,part(mesh,color,a,b,d,sx,sy,sz,localRoll=0){add(mesh,color,...point(a,b,d),sx,sy,sz,0,roll+localRoll)}}}
  const dust=(dx,dz,t,i)=>ball(i%2?'#b68251':'#e0ad75',dx+t*(i%2?.10:-.10),.29+.18*Math.sin(t*PI),dz+(i%3-1)*.075,.033*(1-.3*t),.025,.030);
  if(effect.kind==='prep'){
-  const phase=ease((u-.18)/.60),hx=-.42+.82*phase,contact=Math.sin(phase*PI),y=.44-.15*contact+lift,t=tool(hx,y,.06,-.48+.60*phase);
+  // Four deliberate, overlapping soil strokes. Each lowers, pulls through one
+  // row, then lifts and returns to the next row; the last one lifts clear.
+  const q=clamp((u-.08)/.82,0,.999999)*4,row=Math.min(3,Math.floor(q)),phase=q-row,lower=ease(phase/.22),pull=ease((phase-.22)/.48),raise=ease((phase-.70)/.30),contact=lower*(1-raise),lane=-.35+row*.235,nextLane=Math.min(.355,lane+.235);
+  const hx=.40-.80*pull+.80*raise,zLane=lane+(nextLane-lane)*raise,y=.54-.22*contact+.15*(1-ease(u/.08))+.25*ease((u-.90)/.10),roll=.34-.80*pull+.80*raise,t=tool(hx,y,zLane,roll);
   t.part('cube','#ac794b',.06,.32,0,.024,.34,.024,-.20);t.part('cube','#8a948c',-.07,-.06,0,.115,.034,.095);t.part('cube','#b4baba',-.07,-.095,0,.125,.015,.10);
-  if(u>.17&&u<.86)for(let i=0;i<8;i++)dust(hx-.08,.06,clamp((u-.17)*1.6+i*.08,0,1),i);
+  // Settled crumbs at previous passes and brief loose flecks from the active blade.
+  for(let j=0;j<row;j++){const z=-.35+j*.235;ball('#b68251',-.42,.280,z-.033,.044,.017,.035);ball('#e0ad75',-.24,.285,z+.046,.035,.021,.028)}
+  if(phase>.20&&phase<.80&&u<.90)for(let i=0;i<7;i++){const t=((phase-.20)*2.0+i*.13)%1;dust(hx-.08,zLane,t,i)}
+  if(u>=.90){ball('#b68251',-.42,.280,lane-.033,.044,.017,.035);ball('#e0ad75',-.24,.285,lane+.046,.035,.021,.028)}
  }else if(effect.kind==='plant'){
   const tip=ease((u-.19)/.22)*(1-ease((u-.72)/.16)),cx=-.38+.62*ease((u-.30)/.44),t=tool(cx,.64+lift,.025,-1.95*tip);
   t.part('cube','#e4bf7a',0,0,0,.14,.17,.043);t.part('cube','#81a35c',0,-.015,.047,.105,.080,.009);t.part('cube','#f9e4bd',0,.174,0,.145,.015,.048);t.part('cube','#80704d',0,.191,0,.10,.007,.032);
   t.part('sphere','#f7dc9d',0,-.01,.061,.045,.036,.007);t.part('sphere','#a9cc78',-.035,.03,.064,.039,.023,.008);t.part('sphere','#71994b',.035,.045,.064,.039,.023,.008);
   if(u>.28&&u<.88){const mouth=t.point(.04,.19,0);for(let i=0;i<6;i++){const q=(u*3.3+i*.16)%1,tx=(i%3-1)*.27,tz=i<3?-.18:.18;ball('#e8c784',mouth[0]+(tx-mouth[0])*q,mouth[1]+(.29-mouth[1])*q*q,mouth[2]+(tz-mouth[2])*q,.031,.021,.024)}}
  }else if(effect.kind==='water'){
-  const pour=ease((u-.12)/.24)*(1-ease((u-.76)/.18)),cx=-.39+.20*ease((u-.24)/.50),t=tool(cx,.69+lift,.015,-.76*pour);
+  // Lift the can, gently tilt it, pour across the bed, then straighten and
+  // lift clear. Droplets trace from the actual moving spout into the soil.
+  const raise=ease(u/.20),pour=ease((u-.18)/.17)*(1-ease((u-.69)/.20)),exit=ease((u-.78)/.22),cx=-.43+.26*ease((u-.30)/.39),cy=.43+.30*raise+.26*exit,t=tool(cx,cy,.015,-.80*pour);
   t.part('cylinder','#7db4b6',0,0,0,.155,.145,.13);t.part('cylinder','#bed5ca',0,.15,0,.10,.027,.09);t.part('cylinder','#537b7c',0,.18,0,.072,.010,.065);
   for(let i=0;i<6;i++){const a=i*PI/5;t.part('sphere','#5f9697',-.15-Math.sin(a)*.12,-.01+Math.cos(a)*.13,0,.025,.025,.027)}
   t.part('cylinder','#77acac',.27,.065,0,.047,.149,.046,-1.08);t.part('sphere','#b7d3ca',.40,.14,0,.065,.045,.060);
-  if(u>.25&&u<.88){const nozzle=t.point(.43,.14,0);for(let i=0;i<10;i++){const q=(u*4.4+i*.117)%1,tx=.11+(i%4)*.095,tz=(i%3-1)*.18;ball(i%2?'#a3dbef':'#74b9d7',nozzle[0]+(tx-nozzle[0])*q,nozzle[1]+(.28-nozzle[1])*q*q,nozzle[2]+(tz-nozzle[2])*q,.020,.033-.008*q,.021)}}
+  if(u>.26&&u<.83){const nozzle=t.point(.43,.14,0),stream=ease((u-.26)/.07)*(1-ease((u-.74)/.09)),n=Math.round(10*stream),aim=-.04+.30*ease((u-.30)/.42);for(let i=0;i<n;i++){const q=(u*14.4+i*.117)%1,tx=aim+(i%4-1.5)*.084,tz=(i%3-1)*.19;ball(i%2?'#a3dbef':'#74b9d7',nozzle[0]+(tx-nozzle[0])*q,nozzle[1]+(.28-nozzle[1])*q*q,nozzle[2]+(tz-nozzle[2])*q,.020,.033-.008*q,.021)}
+   // Tiny impact droplets are visible only during the sustained, successful pour.
+   if(u>.34&&u<.77)for(let i=0;i<3;i++){const s=(u*7.8+i*.31)%1;ball('#bce3eb',aim+(i-1)*.11,.280+.06*Math.sin(s*PI),(i%2?.12:-.12)+(s-.5)*.085,.023*(1-.35*s),.013,.023)}}
  }else if(effect.kind==='tend'){
   const r=.23+.18*ease(u),rise=.12*Math.sin(u*PI);for(let i=0;i<6;i++){const a=i*TAU/6+.28*u,dx=Math.cos(a)*r,dz=Math.sin(a)*r*.80;ball(i%2?'#b7dc87':'#81b65b',dx,.32+rise+(i%2)*.04,dz,.065,.014,.032,a);box('#fff0ab',dx,.42+rise+(i%3)*.04,dz,.009,.032,.009);box('#fff0ab',dx,.42+rise+(i%3)*.04,dz,.032,.009,.009)}
  }else{
