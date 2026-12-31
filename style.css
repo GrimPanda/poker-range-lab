@@ -963,3 +963,32 @@ body.tracked-hand-ended #dashboard .coach-top #coachAction[data-confidence]{colo
 #pigHouseDialog .room3d-training-ghost{position:fixed;z-index:200;pointer-events:none;transform:translate(-50%,-50%);padding:7px;background:#fff0d5df;border:2px solid #6e935d;border-radius:9px;font-size:26px;box-shadow:0 3px 9px #43362955}
 @media(max-width:380px){#pigHouseDialog .room3d-training-panel{padding:6px;width:min(285px,calc(100% - 12px))}#pigHouseDialog .room3d-training-title{font-size:14px}}
 @media(prefers-reduced-motion:no-preference){#pigHouseDialog .room3d-training-choices button:active{transform:scale(.96)}}
+/* Wall-mounted expedition board and local read-only expedition timers. */
+#pigHouseDialog .room3d-expedition-panel[hidden],#pigHouseDialog .room3d-expedition-progress[hidden],#pigHouseDialog .room3d-expedition-status[hidden],#pigHouseDialog .room3d-expedition-return[hidden],#pigHouseDialog .room3d-expedition-activity[hidden]{display:none!important}
+#pigHouseDialog .room3d-expedition-panel{position:absolute;z-index:34;right:8px;bottom:8px;width:min(300px,calc(100% - 16px));max-height:calc(100% - 16px);overflow:auto;overscroll-behavior:contain;box-sizing:border-box;padding:8px;border:1px solid #b28c59;border-radius:13px;background:linear-gradient(135deg,#fff5dff7,#e4e8d0f7);color:#425136;box-shadow:0 6px 18px #392b2070;pointer-events:auto;touch-action:pan-y}
+#pigHouseDialog .room3d-expedition-head{display:flex;align-items:center;justify-content:space-between;gap:4px;margin-bottom:4px}
+#pigHouseDialog .room3d-expedition-title{font-size:15px;color:#415135}
+#pigHouseDialog .room3d-expedition-body{display:grid;gap:5px}
+#pigHouseDialog .room3d-expedition-panel button{min-height:44px;min-width:44px;padding:4px 5px;border:1px solid #b4a284;border-radius:8px;background:#f9ead1;color:#4d4934;line-height:1.22;font-size:12px;font-weight:720;touch-action:manipulation}
+#pigHouseDialog .room3d-expedition-panel button[aria-pressed=true]{background:#dde9c7;border-color:#6f9861;box-shadow:inset 0 0 0 1px #6f9861}
+#pigHouseDialog .room3d-expedition-panel button:disabled{background:#e2d9cc;color:#71665f}
+#pigHouseDialog .room3d-expedition-panel button:focus-visible{outline:3px solid #57774b;outline-offset:1px}
+#pigHouseDialog .room3d-expedition-team{display:flex;flex-wrap:wrap;gap:4px}
+#pigHouseDialog .room3d-expedition-copy{margin:0;color:#505643;font-size:12px;line-height:1.3}
+#pigHouseDialog .room3d-expedition-routes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}
+#pigHouseDialog .room3d-expedition-routes button{display:grid;gap:2px;min-height:69px;text-align:left;align-content:center;grid-template-columns:auto 1fr;align-items:center;overflow-wrap:anywhere}
+#pigHouseDialog .room3d-expedition-icon{font-size:21px;grid-row:span 3}
+#pigHouseDialog .room3d-expedition-routes small{font-size:10px;line-height:1.17}
+#pigHouseDialog .room3d-expedition-stock{color:#526541}
+#pigHouseDialog .room3d-expedition-panel .room3d-expedition-send{background:#51734a;color:#fff8e3;border-color:#395c39;font-weight:800}
+#pigHouseDialog .room3d-expedition-progress{display:grid;gap:5px;margin:5px 0}
+#pigHouseDialog .room3d-expedition-flight{display:grid;gap:4px;padding:6px;background:#e6edce;border:1px solid #a9be92;border-radius:8px}
+#pigHouseDialog .room3d-expedition-flight-head{display:flex;justify-content:space-between;gap:4px;align-items:first baseline;font-size:12px;line-height:1.2}
+#pigHouseDialog .room3d-expedition-time{font:850 12px ui-monospace,monospace;white-space:nowrap}
+#pigHouseDialog .room3d-expedition-output,#pigHouseDialog .room3d-expedition-activity{font-size:11px;color:#4e5f3d;font-weight:650}
+#pigHouseDialog .room3d-expedition-status,#pigHouseDialog .room3d-expedition-return{margin:5px 0 0;padding:5px 6px;background:#e1ebd0;color:#365339;font-size:12px;font-weight:750;line-height:1.28;border-radius:7px}
+#pigHouseDialog .room3d-expedition-status[data-kind=wrong]{background:#f4e1d4;color:#793e37}
+#pigHouseDialog .room3d-expedition-panel>button{width:100%;margin-top:5px}
+#pigHouseDialog .room3d-expedition-station{background:#d8bf8e;border:3px solid #876b43;border-radius:6px;color:#473822;display:grid;place-items:center;pointer-events:auto;touch-action:manipulation}
+#pigHouseDialog .room3d-expedition-station small{font-size:8px}
+@media(max-width:380px){#pigHouseDialog .room3d-expedition-panel{padding:6px;width:min(285px,calc(100% - 12px))}#pigHouseDialog .room3d-expedition-title{font-size:14px}}
