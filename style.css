@@ -766,3 +766,15 @@ body.tracked-hand-ended #dashboard .coach-top #coachAction[data-confidence]{colo
 #pigHouseDialog .bp-choice-grid{margin-bottom:5px}
 #pigHouseDialog .bp-blueprint-board .bp-target-over{outline:3px solid #c9ffc2!important;background:#fff4cf!important;box-shadow:0 0 22px #c9ffc2!important}
 @media(max-width:365px){#pigHouseDialog .bp-stock .bp-art{width:32px;height:32px}#pigHouseDialog .bp-stock-placed{font-size:10px}#pigHouseDialog .bp-blueprint-board{height:163px}#pigHouseDialog .bp-physical-slot>small{font-size:10px}#pigHouseDialog .bp-choice{min-height:70px}}
+/* Contextual friend card, below the canvas rather than over the room. */
+.room3d-resident-card{display:grid;gap:5px;padding:9px 11px;background:#fff4df;border:1px solid #cbb28d;border-radius:12px;color:#543c30}
+.room3d-resident-card[hidden]{display:none}
+.room3d-resident-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.room3d-resident-name{font-size:18px;line-height:1.2;overflow-wrap:anywhere}
+.room3d-resident-trait,.room3d-resident-status{margin:0;font-size:13px;line-height:1.35;color:#6a4e37}
+.room3d-resident-card[data-selected=true]{border-color:#879d61}
+.room3d-resident-actions{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.pig-house-dialog .room3d-resident-card .room3d-button{min-height:44px;font-size:13px;white-space:normal}
+.pig-house-dialog .room3d-resident-head .room3d-button{min-width:44px}
+
+.room3d-resident-response{margin:0;padding:6px 8px;border-radius:7px;background:#f1e3c7;color:#543c30;font-size:13px;line-height:1.35}.room3d-resident-response[hidden]{display:none}
