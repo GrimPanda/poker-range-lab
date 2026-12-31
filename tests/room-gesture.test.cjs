@@ -41,8 +41,12 @@ stage.events.pointermove(touch(11,140,121));const yaw1=parseFloat(world.style['-
 stage.events.pointermove(touch(11,180,122));const yaw2=parseFloat(world.style['--r-yaw']);assert(Math.abs(yaw2-yaw1)>24,'second finger-motion update survives bubbled lostpointercapture');
 stage.events.pointerup(touch(11,180,122,'pointerup'));assert(!meshOpts.canPick(),'drag release suppresses pick');
 stage.events.pointerdown(touch(21,100,120,'pointerdown'));stage.events.pointerdown(touch(22,200,120,'pointerdown'));assert(captured.includes(21)&&captured.includes(22));assert(!meshOpts.canPick());
-const z0=last.zoom;stage.events.pointermove(touch(22,250,120));assert(last.zoom>z0);assert(last.zoom<=1.5);stage.events.pointermove(touch(22,120,120));assert(last.zoom<z0);assert(last.zoom>=.65);
+const z0=last.zoom;stage.events.pointermove(touch(22,250,120));assert(last.zoom>z0);assert(last.zoom<=1.5);stage.events.pointermove(touch(22,120,120));assert(last.zoom<z0);assert(last.zoom>=.50);
 stage.events.pointerup(touch(22,120,120,'pointerup'));assert(!meshOpts.canPick(),'remaining pinch finger cannot select an object');
 stage.events.pointercancel(touch(21,100,120,'pointercancel'));stage.events.pointerdown(touch(31,190,200,'pointerdown'));assert(meshOpts.canPick(),'true tap after pinch is eligible');stage.events.pointerup(touch(31,190,200,'pointerup'));
+assert.equal(R.orbitCamera({yaw:0,pitch:-20,zoom:1},0,0,-2,true,true).zoom,.50);assert.equal(R.orbitCamera({yaw:0,pitch:-20,zoom:1},0,0,-2,true,false).zoom,.65);
+const byLabel=label=>panel.querySelectorAll('button').find(b=>b.attrs['aria-label']===label);
+byLabel('Room view settings').onclick();assert(last.follow,'opening settings preserves active Walk');
+const cut=byLabel('Toggle cutaway walls');assert.equal(cut.attrs['aria-pressed'],'true');for(let i=0;i<8;i++)byLabel('Zoom out').onclick();assert.equal(last.zoom,.50);assert(last.cutaway);cut.onclick();assert.equal(last.cutaway,false);assert.equal(last.zoom,.65);for(let i=0;i<8;i++)byLabel('Zoom out').onclick();assert.equal(last.zoom,.65);cut.onclick();assert(last.cutaway);byLabel('Room view settings').onclick();assert(last.follow,'closing settings preserves active Walk');
 const label=panel.querySelector('.room3d-walk-ui');label.closest=()=>label;stage.events.pointerdown(touch(41,30,250,'pointerdown',label));assert(meshOpts.canPick(),'joystick subregion excluded from orbit');
 ui.close(false);delete global.KedderRoomMesh;console.log('PASS matched front doorway/runway, collision alternatives, single drag preserves capture, two touch IDs pinch bounds, secondary cancellation and genuine tap suppression');

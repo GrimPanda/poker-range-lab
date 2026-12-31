@@ -788,3 +788,8 @@ body.tracked-hand-ended #dashboard .coach-top #coachAction[data-confidence]{colo
 .garden-field .garden-tool-drop-hot,.garden-bed.garden-tool-drop-hot{outline:3px solid #e5f7ab!important;box-shadow:0 0 0 4px #5d9b44b2!important}
 .pig-house-dialog .garden-field .garden-field-tools{grid-template-areas:'title action' 'status action' 'progress progress' 'seeds seeds' 'hint hint' 'summary summary' 'feedback feedback'}
 .pig-house-dialog .garden-field-tools .garden-tool-hint{grid-area:hint}
+
+/* Walk camera options: accessible zoom without leaving the character. */
+.pig-house-dialog .room3d-cutaway-toggle{min-height:44px;background:#e4edce;color:#35522e;border:1px solid #849e68;border-radius:8px;font-size:13px;font-weight:750}
+.pig-house-dialog .room3d-cutaway-toggle[aria-pressed=false]{background:#f5e4ce;color:#634c35;border-color:#b79c7d}
+.pig-house-dialog .room3d-cutaway-note{display:block;font-size:12px;line-height:1.35;color:#68503a;margin:4px 0}
