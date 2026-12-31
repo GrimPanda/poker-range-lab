@@ -1,0 +1,6 @@
+'use strict';
+const assert=require('node:assert/strict'),fs=require('node:fs'),{palettePosition}=require('../pig-garden-ui.js');
+for(const [w,h] of [[320,245],[354,440],[390,630],[600,580]])for(const x of [0,25,w/2,w-25,w])for(const y of [0,52,h/2,h-15,h]){const pw=Math.min(220,w-12),ph=Math.min(170,h*.72),p=palettePosition({x,y},w,h,pw,ph);assert(p);assert(p.left>=6&&p.top>=6&&p.left+pw<=w-6+.001&&p.top+ph<=h-6+.001,JSON.stringify({p,w,h,x,y}));}
+assert.equal(palettePosition({x:-1,y:50},320,245,210,150),null);assert.equal(palettePosition({x:150,y:246},320,245,210,150),null);
+const p=palettePosition({x:176,y:280},352,530,220,170);assert.equal(p.side,'above');assert(p.top+170<=280-48);assert.equal(palettePosition({x:20,y:10},320,245,220,160).side,'below');
+const css=fs.readFileSync(__dirname+'/../style.css','utf8');assert.match(css,/garden-action-dock\.garden-in-world\{position:absolute/);assert.match(css,/max-height:min\(72%,210px\)/);assert.match(css,/garden-in-world \.garden-tool\{min-height:44px/);assert.match(css,/garden-in-world \.garden-seeds button\{[^}]*min-height:44px/);console.log('PASS contextual in-scene tool anchor clamps inside narrow/tall screens, refuses offscreen coordinates and keeps 44px real touch targets.');
