@@ -926,3 +926,40 @@ body.tracked-hand-ended #dashboard .coach-top #coachAction[data-confidence]{colo
 #pigHouseDialog .room3d-production-output{font-size:11px;color:#4c5b3d;font-weight:650}
 @media(prefers-reduced-motion:no-preference){#pigHouseDialog .room3d-production-bar::-webkit-progress-value{transition:width .2s linear}}
 #pigHouseDialog .room3d-production-notice{margin:4px 0;padding:5px 6px;border-radius:7px;background:#dfead5;color:#365332;font-size:12px;font-weight:750}
+/* A small local training mat and choice tray, anchored in the nursery scene. */
+#pigHouseDialog .room3d-training-panel[hidden],#pigHouseDialog .room3d-training-status[hidden],#pigHouseDialog .room3d-resident-actions button[hidden]{display:none!important}
+#pigHouseDialog .room3d-training-panel{position:absolute;z-index:34;right:8px;bottom:8px;width:min(300px,calc(100% - 16px));max-height:calc(100% - 16px);overflow:auto;overscroll-behavior:contain;box-sizing:border-box;padding:8px;border:1px solid #ad8b73;border-radius:13px;background:linear-gradient(145deg,#fff7e6f5,#f8dfc9fa);color:#513d36;box-shadow:0 6px 18px #382a2369;pointer-events:auto}
+#pigHouseDialog .room3d-training-head{display:flex;align-items:center;justify-content:space-between;gap:4px;margin-bottom:4px}
+#pigHouseDialog .room3d-training-title{font-size:15px;line-height:1.25;color:#513d36}
+#pigHouseDialog .room3d-training-body{display:grid;gap:5px}
+#pigHouseDialog .room3d-training-panel button{min-height:44px;min-width:44px;padding:5px;border:1px solid #b99b81;border-radius:8px;background:#f8e7d0;color:#513d36;line-height:1.2;font-size:12px;font-weight:700;touch-action:manipulation}
+#pigHouseDialog .room3d-training-panel button:disabled{background:#e2d9cc;color:#71665f}
+#pigHouseDialog .room3d-training-panel button:focus-visible{outline:3px solid #52724d;outline-offset:1px}
+#pigHouseDialog .room3d-training-pups{display:flex;gap:3px;flex-wrap:wrap}
+#pigHouseDialog .room3d-training-pups button[aria-pressed=true]{background:#56734d;color:#fff9e5;border-color:#46613d}
+#pigHouseDialog .room3d-training-copy,#pigHouseDialog .room3d-training-question{margin:0;color:#563b31;font-size:12px;line-height:1.31}
+#pigHouseDialog .room3d-training-question{font-weight:800;font-size:13px}
+#pigHouseDialog .room3d-training-roles{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+#pigHouseDialog .room3d-training-roles button{display:grid;justify-items:center;gap:3px;background:#e6ebd6;border-color:#a8b28d;min-height:78px}
+#pigHouseDialog .room3d-training-role-icon{font-size:22px}
+#pigHouseDialog .room3d-training-roles small{font-size:10px}
+#pigHouseDialog .room3d-training-progress{display:flex;justify-content:space-between;align-items:center;font-size:12px;gap:4px}
+#pigHouseDialog .room3d-training-dots{display:flex;gap:3px}
+#pigHouseDialog .room3d-training-dots span{width:17px;height:17px;border:1px solid #ae9978;background:#f1e0c7;border-radius:50%;display:grid;place-items:center;font-size:10px;font-weight:750}
+#pigHouseDialog .room3d-training-dots span[data-done=true]{background:#597c50;border-color:#41603d;color:#fff}
+#pigHouseDialog .room3d-training-dots span[data-current=true]{background:#f4d181;border-color:#b99248}
+#pigHouseDialog .room3d-training-mat{display:flex;align-items:center;justify-content:center;gap:6px;min-height:42px;background:repeating-linear-gradient(35deg,#cadcb4 0 7px,#d8e5c5 7px 13px);border:2px dashed #6e935d;border-radius:8px;color:#415b3d}
+#pigHouseDialog .room3d-training-mat-art{font-size:20px}
+#pigHouseDialog .room3d-training-drop-hot{outline:3px solid #a4e88b;background:#e0edbf}
+#pigHouseDialog .room3d-training-choices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+#pigHouseDialog .room3d-training-choices button{display:grid;justify-items:center;align-content:center;min-height:62px;gap:2px;overflow-wrap:anywhere;touch-action:none}
+#pigHouseDialog .room3d-training-choice-icon{font-size:22px;line-height:1.15}
+#pigHouseDialog .room3d-training-choices strong{font-size:11px}
+#pigHouseDialog .room3d-training-hint{font-size:10px;color:#665143;line-height:1.25}
+#pigHouseDialog .room3d-training-status{margin:5px 0 0;padding:5px 6px;font-size:12px;line-height:1.28;border-radius:7px;background:#ebdcc8;color:#624734;font-weight:750}
+#pigHouseDialog .room3d-training-status[data-kind=correct]{background:#e1ebd0;color:#365339}
+#pigHouseDialog .room3d-training-status[data-kind=wrong]{background:#f4e1d4;color:#793e37}
+#pigHouseDialog .room3d-training-panel>button{width:100%;margin-top:5px;color:#625141}
+#pigHouseDialog .room3d-training-ghost{position:fixed;z-index:200;pointer-events:none;transform:translate(-50%,-50%);padding:7px;background:#fff0d5df;border:2px solid #6e935d;border-radius:9px;font-size:26px;box-shadow:0 3px 9px #43362955}
+@media(max-width:380px){#pigHouseDialog .room3d-training-panel{padding:6px;width:min(285px,calc(100% - 12px))}#pigHouseDialog .room3d-training-title{font-size:14px}}
+@media(prefers-reduced-motion:no-preference){#pigHouseDialog .room3d-training-choices button:active{transform:scale(.96)}}
