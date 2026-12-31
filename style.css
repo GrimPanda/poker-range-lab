@@ -978,7 +978,7 @@ body.tracked-hand-ended #dashboard .coach-top #coachAction[data-confidence]{colo
 #pigHouseDialog .room3d-expedition-routes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}
 #pigHouseDialog .room3d-expedition-routes button{display:grid;gap:2px;min-height:69px;text-align:left;align-content:center;grid-template-columns:auto 1fr;align-items:center;overflow-wrap:anywhere}
 #pigHouseDialog .room3d-expedition-icon{font-size:21px;grid-row:span 3}
-#pigHouseDialog .room3d-expedition-routes small{font-size:10px;line-height:1.17}
+#pigHouseDialog .room3d-expedition-routes small{font-size:11px;line-height:1.2;color:#475b39;opacity:1;font-weight:700}
 #pigHouseDialog .room3d-expedition-stock{color:#526541}
 #pigHouseDialog .room3d-expedition-panel .room3d-expedition-send{background:#51734a;color:#fff8e3;border-color:#395c39;font-weight:800}
 #pigHouseDialog .room3d-expedition-progress{display:grid;gap:5px;margin:5px 0}
