@@ -796,3 +796,59 @@ body.tracked-hand-ended #dashboard .coach-top #coachAction[data-confidence]{colo
 
 /* v1.95: always-present, compact accessible plot selector next to the active tool. */
 .garden-field .garden-beds{margin:0;gap:4px}.pig-house-dialog .garden-field .garden-plot-select{min-height:48px;padding:4px 3px;gap:1px;justify-content:center;align-items:center}.garden-field .garden-plot-select .garden-soil{display:none}.garden-field .garden-plot-select .garden-bed-name{font-size:13px;line-height:1.15}.garden-field .garden-plot-select small{font-size:11px;line-height:1.1;min-height:0;text-align:center}.garden-field .garden-plot-select[aria-pressed=true]{border-width:2px}.garden-field .garden-field-label:focus-visible,.garden-field .garden-plot-select:focus-visible{outline:3px solid #e6bd69;outline-offset:2px}
+
+/* v1.96: world-first layout, compact labels with generous invisible touch area. */
+#pigHouseDialog .garden-field .garden-field-viewport{height:clamp(280px,55dvh,650px);min-height:270px}
+#pigHouseDialog .garden-field .garden-field-viewport.garden-walk-mode{height:clamp(330px,62dvh,720px);min-height:300px}
+#pigHouseDialog .room3d-walk-mode .room3d-stage{height:clamp(340px,64dvh,740px)}
+#pigHouseDialog .garden-field-head{flex-wrap:nowrap;gap:4px;padding:0}
+#pigHouseDialog .garden-field-head strong{flex:1 1 auto;min-width:0;white-space:nowrap;font-size:16px}
+#pigHouseDialog .garden-field-head button{flex:0 0 auto;white-space:nowrap;font-size:11px;min-width:44px;min-height:44px;padding:4px 5px}
+#pigHouseDialog .garden-field-label,#pigHouseDialog .garden-field-label[data-selected=true]{min-width:52px;max-width:65px;min-height:44px;padding:0!important;background:none!important;border:0!important;box-shadow:none!important;border-radius:0;gap:0}
+#pigHouseDialog .garden-field-label-title{background:#30281edb;color:#fff5dc!important;border:1px solid #e8d5a6;border-radius:10px;padding:4px 7px;font-size:11px!important;white-space:nowrap;box-shadow:0 1px 4px #382b2045}
+#pigHouseDialog .garden-field-label[data-selected=true] .garden-field-label-title{background:#365638;color:#fff6cc!important;border:2px solid #f2d480}
+#pigHouseDialog .garden-field-label-state{display:none}
+#pigHouseDialog .garden-field-label:focus-visible{outline:0}
+#pigHouseDialog .garden-field-label:focus-visible .garden-field-label-title{outline:3px solid #e6bd69;outline-offset:2px}
+#pigHouseDialog .garden-field .garden-plot-select{min-height:44px}
+#pigHouseDialog .garden-field .garden-plot-select .garden-bed-name{font-size:12px}
+#pigHouseDialog .garden-field .garden-plot-select small{font-size:10px}
+#pigGardenPanel[data-activity=grow]:not([hidden]){display:flex;flex-direction:column;min-width:0}
+#pigGardenPanel[data-activity=grow]>.garden-subheader{display:none}
+#pigGardenPanel[data-activity=grow]>.garden-tabs{order:0;margin:3px 0 5px}
+#pigGardenPanel[data-activity=grow]>#gardenGrow{order:1}
+#pigGardenPanel[data-activity=grow]>#gardenNotice{order:2}
+#pigGardenPanel[data-activity=grow]>.garden-basket-card{order:3}
+@media(max-width:660px){
+ #pigHouseDialog:not(.room3d-expanded-dialog){width:100%;max-width:100%;max-height:100dvh;margin:0;border:0;border-radius:0;box-shadow:none}
+ #pigHouseDialog .pig-house-shell[data-tab=explore],#pigHouseDialog .pig-house-shell[data-tab=garden]{padding:max(5px,env(safe-area-inset-top)) max(5px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(5px,env(safe-area-inset-left))}
+ #pigHouseDialog .pig-house-shell[data-tab=explore] .pig-house-header,#pigHouseDialog .pig-house-shell[data-tab=garden] .pig-house-header{align-items:center;padding:0 0 3px}
+ #pigHouseDialog .pig-house-shell[data-tab=explore] .pig-house-header h2,#pigHouseDialog .pig-house-shell[data-tab=garden] .pig-house-header h2{font-size:22px;margin:0}
+ #pigHouseDialog .pig-house-shell[data-tab=explore] .pig-house-eyebrow,#pigHouseDialog .pig-house-shell[data-tab=garden] .pig-house-eyebrow,#pigHouseDialog .pig-house-shell[data-tab=explore] .pig-house-header small,#pigHouseDialog .pig-house-shell[data-tab=garden] .pig-house-header small{display:none}
+ #pigHouseDialog .pig-house-shell[data-tab=explore] .pig-house-tabs,#pigHouseDialog .pig-house-shell[data-tab=garden] .pig-house-tabs{display:flex;overflow-x:auto;overscroll-behavior-x:contain;justify-content:flex-start;gap:4px;margin:0 0 4px;padding-bottom:1px;scrollbar-width:thin}
+ #pigHouseDialog .pig-house-shell[data-tab=explore] .pig-house-tabs button,#pigHouseDialog .pig-house-shell[data-tab=garden] .pig-house-tabs button{flex:0 0 auto;padding:4px 8px;white-space:nowrap;font-size:12px;min-height:44px}
+ #pigHouseDialog .pig-house-shell[data-tab=explore] .pig-world-banner,#pigHouseDialog .pig-house-shell[data-tab=garden] .pig-world-banner{padding:3px 5px;margin-bottom:4px;font-size:11px}
+ #pigHouseDialog .pig-house-shell[data-tab=explore] .pig-world-banner strong,#pigHouseDialog .pig-house-shell[data-tab=garden] .pig-world-banner strong{font-size:12px}
+ #pigHouseDialog .garden-field{padding:2px;gap:3px}
+ #pigHouseDialog .garden-field .garden-field-viewport.garden-walk-mode{height:clamp(300px,62dvh,730px);min-height:260px}
+ #pigHouseDialog .room3d-walk-mode .room3d-stage{height:clamp(300px,64dvh,740px);min-height:270px}
+ #pigHouseDialog .garden-field-head strong{font-size:14px}
+ #pigHouseDialog .garden-field-head button{padding:3px 4px;font-size:10px}
+ #pigGardenPanel[data-activity=grow]>.garden-tabs button{min-height:44px;padding:3px;font-size:12px}
+ #pigHouseDialog .garden-field .garden-field-tools{padding:5px;gap:3px}
+ #pigHouseDialog .room3d-view{gap:4px}
+ #pigHouseDialog .room3d-head{padding:2px;gap:3px}
+ #pigHouseDialog .room3d-head h3{font-size:15px}
+}
+@media(max-width:660px) and (max-height:650px){#pigHouseDialog .garden-field .garden-field-viewport.garden-walk-mode{height:clamp(245px,57dvh,370px);min-height:235px}#pigHouseDialog .room3d-walk-mode .room3d-stage{height:clamp(245px,59dvh,385px);min-height:235px}}
+#pigHouseDialog .garden-walk-stick[hidden],#pigHouseDialog .garden-walk-settings[hidden],#pigHouseDialog .garden-walk-settings-panel[hidden],#pigHouseDialog .garden-walk-reset[hidden]{display:none!important}
+#pigHouseDialog .garden-walk-settings{position:absolute;top:5px;right:5px;z-index:6;min-width:44px;min-height:44px;padding:2px;background:#fff2cadd;border:1px solid #a99c71;color:#3c5130;border-radius:10px;font-size:19px;touch-action:manipulation}
+#pigHouseDialog .garden-walk-settings-panel{position:absolute;right:5px;top:53px;z-index:7;display:grid;gap:5px;max-width:calc(100% - 10px);background:#fff7e3f5;padding:7px;border:1px solid #b9ad7a;border-radius:10px;box-shadow:0 2px 9px #2d382f55;color:#3d5134}
+#pigHouseDialog .garden-walk-settings-panel .garden-walk-button{background:#e2ebce;border:1px solid #849e68;color:#304d26;font-size:13px;min-height:44px;padding:4px 9px}
+#pigHouseDialog .garden-walk-settings-panel .garden-walk-button[aria-pressed=false]{background:#f7e8cc;color:#5f4c2d;border-color:#bdad7c}
+/* Room chips read as small world markers; the surrounding 44px button remains a real target. */
+#pigHouseDialog .room3d-stick[hidden],#pigHouseDialog .room3d-controls .room3d-button[hidden]{display:none!important}
+#pigHouseDialog .room3d-walk-mode .room3d-mesh-target,#pigHouseDialog .room3d-walk-mode .room3d-mesh-target.room3d-mesh-stock{display:grid;place-items:center;min-height:44px;min-width:44px;max-width:83px;padding:0;background:transparent;border:0;box-shadow:none;text-shadow:none;overflow:visible}
+#pigHouseDialog .room3d-walk-mode .room3d-mesh-target[hidden]{display:none!important}
+#pigHouseDialog .room3d-walk-mode .room3d-target-chip{display:inline-block;max-width:72px;min-width:0;padding:3px 5px;background:#30281cdd;color:#fff6da;border:1px solid #e1ca95;border-radius:8px;box-shadow:0 1px 4px #2e231b45;text-align:center;font-size:11px;font-weight:750;line-height:1.12;white-space:normal;overflow-wrap:anywhere;pointer-events:none}
+#pigHouseDialog .room3d-walk-mode .room3d-mesh-stock .room3d-target-chip{background:#fff1d4ed;color:#493a23;border-color:#af9569}
