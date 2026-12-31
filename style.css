@@ -1011,3 +1011,14 @@ body.tracked-hand-ended #dashboard .coach-top #coachAction[data-confidence]{colo
 #pigHouseDialog .garden-forage-choice{min-height:44px;padding:5px 6px;border-radius:9px;border:1px solid #a6b777;background:#fdf6da;color:#344b29;font-weight:750;font-size:13px;line-height:1.2;white-space:normal;overflow-wrap:anywhere}
 #pigHouseDialog .garden-forage-finish{background:#668b50;color:#fff}
 #pigHouseDialog .garden-field-viewport[data-forage-open=true]>.world-gesture-cue{opacity:0}
+/* Direct, anchored companion care; existing active-friend controls remain below as a fallback. */
+#pigHouseDialog .room3d-stage .room3d-resident-card[hidden]{display:none!important}
+#pigHouseDialog .room3d-stage .room3d-resident-card{position:absolute;z-index:34;right:8px;bottom:8px;width:min(260px,calc(100% - 16px));max-height:calc(100% - 16px);overflow:auto;overscroll-behavior:contain;box-sizing:border-box;padding:8px;gap:4px;border:1px solid #b49972;border-radius:12px;background:linear-gradient(145deg,#fff7e3f8,#f3e2c7fa);box-shadow:0 4px 14px #37291e66;pointer-events:auto;touch-action:pan-y}
+#pigHouseDialog .room3d-stage .room3d-resident-card .room3d-resident-name{font-size:15px;line-height:1.2}
+#pigHouseDialog .room3d-stage .room3d-resident-card .room3d-resident-trait,#pigHouseDialog .room3d-stage .room3d-resident-card .room3d-resident-status{font-size:11px;line-height:1.25;margin:0;color:#554334}
+#pigHouseDialog .room3d-stage .room3d-resident-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}
+#pigHouseDialog .room3d-stage .room3d-resident-actions .room3d-button{min-height:44px;padding:4px 5px;font-size:12px;line-height:1.18;touch-action:manipulation}
+#pigHouseDialog .room3d-stage .room3d-resident-actions .room3d-button:nth-child(-n+2):not(:disabled){background:#dce9ca;color:#3b5336;border-color:#90ad7e;font-weight:800}
+#pigHouseDialog .room3d-stage .room3d-resident-actions .room3d-button:disabled{background:#e7dfd2;color:#786c60;border-color:#c1b6a4}
+#pigHouseDialog .room3d-stage .room3d-resident-response{font-size:11px;line-height:1.3;padding:4px 5px;margin:0;background:#e6ead2;border-radius:7px;color:#48603b}
+#pigHouseDialog .room3d-stage .room3d-resident-card .room3d-button:focus-visible{outline:3px solid #658052;outline-offset:1px}
