@@ -24,6 +24,6 @@ assert.deepEqual(boardInfo(['J♥','4♥','A♣',null,'2♦','3♣','5♥']),{co
 assert.deepEqual(boardInfo(['J♥','4♥','A♣',null,null,'3♣','5♥']),{count:3,prefix:3,valid:true,street:1,issue:''});
 const html=fs.readFileSync(__dirname+'/../index.html','utf8'),app=fs.readFileSync(__dirname+'/../app.js','utf8'),sw=fs.readFileSync(__dirname+'/../sw.js','utf8'),coach=require('../coach.js');
 assert.match(html,/id="drawHints" class="learning-only draw-hints" hidden/);assert.match(html,/not guaranteed winners/);
-assert.match(app,/const \{ranks,suits,deck,names,encode,score\}=KedderHandEval/);assert.match(app,/KedderHandEval.analyze\(cards\)/);assert.match(sw,/hand-eval.js\?v=1.80/);
+assert.match(app,/const \{ranks,suits,deck,names,encode,score\}=KedderHandEval/);assert.match(app,/KedderHandEval.analyze\(cards\)/);assert.match(sw,/hand-eval.js\?v=1.81/);
 const check=coach.evaluate({mode:'learning',seatChosen:true,exact:true,position:6,board:3,history:'check'});assert.equal(check.action,null);assert.match(check.title,/check for free/);assert.match(check.reason,/draw alone/);
 console.log('PASS: exact wheel with all four twos; OESD/gutshot; flush; full house/quads; overlap, straight flush and no duplicate outs; no board-only hands, backdoors, misleading river hints or ordinary pair clutter; deterministic score and advisory separation.');
