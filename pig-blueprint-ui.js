@@ -15,6 +15,17 @@ const artwork={
  weave:'<svg viewBox="0 0 74 64" aria-hidden="true"><rect x="12" y="7" width="50" height="48" rx="7" fill="#dfae73" stroke="#8c5d39" stroke-width="3"/><rect x="19" y="15" width="36" height="31" rx="2" fill="#ead4af"/><path d="M25 15v31M31 15v31M37 15v31M43 15v31M49 15v31M19 21h36M19 27h36M19 33h36M19 39h36" stroke="#bc8462" stroke-width="2"/><path d="M9 31h56" stroke="#8c5d39" stroke-width="5" stroke-linecap="round"/><path d="M8 31l9-3v6zM66 31l-9-3v6z" fill="#f3d7a2"/></svg>'
 };
 const cushion='<svg class="bp-cushion-svg" viewBox="0 0 230 145" aria-hidden="true"><defs><linearGradient id="bpCushionGradient" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f5d9c5"/><stop offset=".58" stop-color="#dba7a9"/><stop offset="1" stop-color="#be8292"/></linearGradient><pattern id="bpCushionWeave" width="8" height="8" patternUnits="userSpaceOnUse"><path d="M0 0L8 8M8 0L0 8" stroke="#fff3e3" opacity=".2" stroke-width=".8"/></pattern></defs><ellipse cx="116" cy="130" rx="89" ry="10" fill="#513528" opacity=".20"/><path d="M25 28Q48 32 75 22Q115 7 154 22Q181 32 204 28Q210 53 201 78Q215 110 204 119Q177 112 154 122Q115 136 76 122Q52 113 25 119Q13 109 29 79Q16 53 25 28Z" fill="url(#bpCushionGradient)" stroke="#9a6077" stroke-width="3"/><path d="M25 28Q48 32 75 22Q115 7 154 22Q181 32 204 28Q210 53 201 78Q215 110 204 119Q177 112 154 122Q115 136 76 122Q52 113 25 119Q13 109 29 79Q16 53 25 28Z" fill="url(#bpCushionWeave)"/><path d="M35 40Q69 34 90 28Q115 21 140 28Q166 35 194 40Q191 68 193 78L195 106Q163 111 139 121Q116 127 91 121Q65 112 35 106Q40 80 35 40Z" fill="none" stroke="#fff4dd" stroke-width="2.5" stroke-dasharray="5 5" stroke-linecap="round"/><path d="M103 69q-11-16-22-5q-10 12 23 32q33-19 23-32q-11-11-24 5Z" fill="#f7ead8" opacity=".85" stroke="#a56d80" stroke-width="1.5"/><path d="M41 47q35-21 66-19" fill="none" stroke="#fff4e0" stroke-width="4" stroke-linecap="round" opacity=".55"/></svg>';
+// Each stage is a pure projection of saved canonical assembly progress.
+// The blueprint drawing becomes a loom progressively, with no separate game state.
+const STAGE_NAMES=['Thread the first side','Thread the second side','Fit the frame','Weave the cushion'];
+const STAGE_TIPS=['Set a spool down to build the first warp.','Cross another spool over the first threads.','Add the wooden frame to hold both sets of threads.','Pull the shuttle through to finish the woven cushion.'];
+function blueprintArt(pieces){
+ const n=Math.max(0,Math.min(3,Number(pieces)||0)),shape='M55 39Q80 43 105 34Q140 25 175 34Q200 43 225 39Q230 64 220 84Q234 111 225 124Q195 119 175 128Q140 139 105 128Q75 119 55 124Q47 111 60 84Q49 63 55 39Z';
+ const warp=Array.from({length:11},(_,i)=>{const x=75+i*13;return '<path d="M'+x+' 48Q'+(x+5)+' 84 '+x+' 117"/>'}).join('');
+ const weft=Array.from({length:7},(_,i)=>{const y=51+i*10;return '<path d="M68 '+y+'Q140 '+(y-3)+' 212 '+y+'"/>'}).join('');
+ const cross=Array.from({length:9},(_,i)=>{const x=83+i*14;return '<path d="M'+x+' 54v58"/>'}).join('');
+ return '<svg viewBox="0 0 280 165" aria-hidden="true" class="bp-blueprint-drawing"><defs><pattern id="bpDraftGrid91" width="13" height="13" patternUnits="userSpaceOnUse"><path d="M13 0H0V13" fill="none" stroke="#86b7ba" stroke-width=".7" opacity=".32"/></pattern><linearGradient id="bpThread91" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#f5dbb7"/><stop offset="1" stop-color="#ca9575"/></linearGradient><linearGradient id="bpFrame91"><stop stop-color="#b47d4b"/><stop offset=".55" stop-color="#edc38d"/><stop offset="1" stop-color="#a66b42"/></linearGradient></defs><rect width="280" height="165" rx="8" fill="url(#bpDraftGrid91)"/><g fill="none" stroke="#b8e1d9" stroke-width="1.4" opacity=".8"><path d="M41 32h198M41 133h198M35 38v89M245 38v89" stroke-dasharray="3 5"/><path d="M41 26v12m198-12v12M29 38h12m-12 89h12"/></g><path d="'+shape+'" fill="#89c7bd" fill-opacity=".13" stroke="#d3f4eb" stroke-width="2.4" stroke-dasharray="6 5"/><path d="M65 49Q105 42 140 40Q176 42 215 49L216 113Q176 116 140 131Q105 116 65 113Z" fill="none" stroke="#9bd7c9" stroke-dasharray="3 4" opacity=".8"/><path d="M127 76q-10-12-19-2q-8 11 20 26q27-15 20-26q-9-10-20 2Z" fill="none" stroke="#afe0d6" stroke-dasharray="4 4" opacity=".75"/>'+(n>=1?'<g fill="none" stroke="#132d34" stroke-width="3.6" opacity=".38">'+warp+'</g><g fill="none" stroke="url(#bpThread91)" stroke-width="2.7" stroke-linecap="round">'+warp+'</g>':'')+(n>=2?'<path d="'+shape+'" fill="#e9b7a7" opacity=".26"/><g fill="none" stroke="#ecc3b1" stroke-width="3" stroke-linecap="round">'+weft+'</g><g stroke="#f3dcbb" fill="none" stroke-width="1.2" stroke-dasharray="4 6">'+cross+'</g>':'')+(n>=3?'<g fill="#5e3d2d" opacity=".26"><rect x="58" y="36" width="171" height="13" rx="3"/><rect x="58" y="123" width="171" height="13" rx="3"/><rect x="53" y="47" width="12" height="82" rx="3"/><rect x="218" y="47" width="12" height="82" rx="3"/></g><g fill="url(#bpFrame91)" stroke="#805130" stroke-width="1.3"><rect x="53" y="32" width="174" height="11" rx="3"/><rect x="53" y="122" width="174" height="11" rx="3"/><rect x="50" y="40" width="11" height="85" rx="3"/><rect x="219" y="40" width="11" height="85" rx="3"/></g><path d="M60 37h160M60 127h160" stroke="#f9d7a7" stroke-width="1.3"/><path d="M53 70v26m168-32v29" stroke="#f9d7a7" stroke-width="1.3"/>':'')+'</svg>';
+}
 function mount({doc,tracker,act,pig,jobs,shop,openShop,openNursery,openWorkshop,openMain,reduced=()=>false}){
  const dialog=doc.getElementById('pigHouseDialog'),shell=dialog?.querySelector('.pig-house-shell');
  if(!dialog||!shell)return {open(){},close(){},render(){}};
@@ -38,17 +49,21 @@ function mount({doc,tracker,act,pig,jobs,shop,openShop,openNursery,openWorkshop,
  function choose(choice,step){return run({type:'job-assemble-step',choice,step})}
  function labelFor(id){return jobs.materials?.[id]?.name||({weave:'Weave the fibers',fit:'Fit pieces snugly',join:'Join the pieces'})[id]||id}
  function progress(v){const p=el('progress','bp-progress');p.max=v.path.length||4;p.value=v.done?p.max:v.step;p.setAttribute('aria-label','Cushion assembly progress');const row=el('div','bp-progress-row');row.append(el('span','',v.done?'Complete':v.assembly?'Step '+(v.step+1)+' of '+(v.path.length||4):'Blueprint ready'),p);return row}
- function supplies(v){const wrap=el('div','bp-supplies');wrap.setAttribute('aria-label','Workshop materials required');for(const id of ['twine','lumber']){const tile=el('div','bp-stock');tile.dataset.enough=String(v.stock[id]>=COST[id]);const words=el('span');words.append(el('strong','',labelFor(id)),el('span','bp-qty',''+v.stock[id]+' / '+COST[id]+' needed'));tile.append(art(id),words);wrap.append(tile)}return wrap}
+ function supplies(v){const wrap=el('div','bp-supplies');wrap.setAttribute('aria-label','Workshop materials required');for(const id of ['twine','lumber']){const tile=el('div','bp-stock');tile.dataset.enough=String(v.stock[id]>=COST[id]);const words=el('span'),placed=id==='twine'?Math.min(2,v.placedPieces):v.placedPieces>=3?1:0;words.append(el('strong','',labelFor(id)),el('span','bp-qty',v.stock[id]+' in stock · '+COST[id]+' needed'));if(v.assembly)words.append(el('span','bp-stock-placed',placed+' / '+COST[id]+' on bench'));tile.append(art(id),words);wrap.append(tile)}return wrap}
  function workbench(v){
-  const bench=el('section','bp-bench'),shapes=el('div','bp-pieces');bench.setAttribute('aria-label','Cushion assembly workbench');
-  const mini=el('div','bp-bench-label','WORKBENCH • '+v.placedPieces+' / 3 materials placed');bench.append(mini);
-  let target=null;PIECES.forEach((id,i)=>{const slot=el('div','bp-slot');slot.dataset.filled=String(i<v.placedPieces);slot.dataset.current=String(v.assembly&&v.step===i);slot.setAttribute('aria-label',(i<v.placedPieces?'Placed ':v.step===i?'Place ':'Space for ')+labelFor(id)+(id==='twine'?' '+(i+1):''));const a=art(id);slot.append(a,el('small','',i<v.placedPieces?'✓ '+labelFor(id):labelFor(id)+(id==='twine'?' '+(i+1):'')));if(v.assembly&&v.step===i)target=slot;shapes.append(slot)});
-  bench.append(shapes);if(v.assembly&&v.step>=3){target=el('div','bp-weave-target');target.append(art('weave'),el('strong','','Finish weaving here'));bench.append(target)}
+  const bench=el('section','bp-bench bp-staged-bench'),mini=el('div','bp-bench-label','WORKBENCH • '+v.placedPieces+' / 3 materials placed');
+  bench.setAttribute('aria-label','Cushion assembly workbench');bench.append(mini);
+  const layout=el('div','bp-blueprint-board');layout.dataset.stage=String(v.placedPieces);
+  const diagram=el('div','bp-draft');diagram.innerHTML=blueprintArt(v.placedPieces);layout.append(diagram);
+  let target=null;PIECES.forEach((id,i)=>{const slot=el('div','bp-slot bp-physical-slot');slot.dataset.piece=String(i);slot.dataset.filled=String(i<v.placedPieces);slot.dataset.current=String(!!v.assembly&&v.step===i);slot.setAttribute('aria-label',(i<v.placedPieces?'Placed ':v.assembly&&v.step===i?'Place ':'Space for ')+labelFor(id)+(id==='twine'?' '+(i+1):''));const a=art(id);slot.append(a,el('small','',i<v.placedPieces?'✓ '+labelFor(id):id==='twine'?'Spool '+(i+1):'Frame'));if(v.assembly&&v.step===i)target=slot;layout.append(slot)});
+  if(v.assembly&&v.step>=3){target=el('div','bp-weave-target bp-weave-center');target.append(art('weave'),el('strong','','Weave here'));layout.append(target)}
+  bench.append(layout);
+  const tip=el('div','bp-stage-note');tip.append(el('strong','',v.assembly?STAGE_NAMES[v.step]||'Finish the cushion':'A cushion in four steps'),el('span','',v.assembly?STAGE_TIPS[v.step]||'Finish the weave.':'Add two spools, fit the frame, then weave.'));bench.append(tip);
   return {bench,target};
  }
  function choicePanel(v,target){const task=v.path[v.step],section=el('section','bp-choices');if(!task||!target)return section;section.append(el('h3','bp-question',task.prompt));const grid=el('div','bp-choice-grid');
   for(const o of task.options){const b=btn('',()=>{if(Date.now()>=suppressUntil)choose(o.id,v.step)},{disabled:!v.canContinue,keyName:'choice-'+o.id,aria:o.label});b.classList.add('bp-choice');const a=art(o.id);if(!artwork[o.id])a.textContent=o.icon||'◇';b.append(a,el('strong','',o.label));if(v.canContinue)b.addEventListener('pointerdown',e=>startGesture(e,b,target,()=>choose(o.id,v.step)));grid.append(b)}
-  section.append(grid,el('p','bp-hint','Drag the right material onto the highlighted space or simply tap it. Wrong choices use nothing.'));return section;
+  section.append(grid,el('p','bp-hint','Drag onto the glowing spot, or tap a piece. Wrong choices use nothing.'));return section;
  }
  function render(s=read(),force=false){
   if(!shown||gesture)return;const v=viewModel(s.world,pig,jobs),k=JSON.stringify([v,busy,reveal,notice]);if(!force&&k===key)return;key=k;
@@ -62,7 +77,7 @@ function mount({doc,tracker,act,pig,jobs,shop,openShop,openNursery,openWorkshop,
    else if(v.conflict)nodes.push(el('p','bp-copy','Main room already has a toy or floor decoration. Choose a placement in Shop to avoid replacing it by accident.'));
    if(typeof openShop==='function')nodes.push(btn('Open decorating Shop',()=>route(openShop),{keyName:'shop'}));
   }else{
-   nodes.push(progress(v),supplies(v));
+   nodes.push(progress(v),supplies(v),el('p','bp-stock-note','Materials remain in stock until the cushion is finished.'));
    if(v.canGrant)nodes.push(btn('Claim one-time sample: 2 twine + 1 lumber',()=>run({type:'job-sample-cushion'}),{keyName:'sample'}),el('p','bp-hint','A one-time workshop test bundle. Normal gathering and crafting progress remain unchanged.'));
    if(!v.here)nodes.push(el('p','bp-copy','Enter the Workshop to use this blueprint.'));
    else if(v.other)nodes.push(el('p','bp-copy','Finish your other workbench project first.'));
@@ -70,7 +85,7 @@ function mount({doc,tracker,act,pig,jobs,shop,openShop,openNursery,openWorkshop,
    else if(!v.enough)nodes.push(el('p','bp-copy','Collect or process two twine and one lumber before beginning.'));
    const {bench,target}=workbench(v);nodes.push(bench);
    if(v.assembly)nodes.push(choicePanel(v,target));
-   else nodes.push(btn('Begin woven cushion',()=>run({type:'job-assemble-start',recipe:RECIPE}),{disabled:!v.canStart,primary:true,keyName:'begin'}),el('p','bp-hint','Your materials are reserved visually as you work and used only when you finish.'));
+   else nodes.push(btn('Begin woven cushion',()=>run({type:'job-assemble-start',recipe:RECIPE}),{disabled:!v.canStart,primary:true,keyName:'begin'}));
   }
   body.replaceChildren(...nodes);
   if(focusAfterAction){focusAfterAction=false;const next=v.assembly&&!v.done?body.querySelector('.bp-choice:not([disabled])'):body.querySelector('.bp-primary:not([disabled]),button:not([disabled])');(next||closeBtn).focus({preventScroll:true})}
@@ -84,5 +99,5 @@ function mount({doc,tracker,act,pig,jobs,shop,openShop,openNursery,openWorkshop,
  dialog.addEventListener('close',close);dialog.addEventListener('cancel',e=>{if(shown){e.preventDefault();close()}});
  return {open,close,render};
 }
-return {mount,viewModel,PIECES,COST};
+return {mount,viewModel,PIECES,COST,blueprintArt};
 });
