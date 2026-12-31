@@ -31,9 +31,12 @@ if(walk){
  // Distant land is an unbroken meadow, with broad, overlapping hills whose bases
  // penetrate the ground rather than floating like individual boulders. All slopes are
  // beyond the navigable rectangle and behind the existing tree/cottage footprints.
- box('#85a963',0,-.20,0,11,.15,11);box('#91b873',0,-.035,0,11,.025,11);
- for(let i=0;i<3;i++){const a=(i+.3)*TAU/3,x=Math.cos(a)*11.5,z=Math.sin(a)*11.4;ball(i%2?'#769b83':'#86a88b',x,-.45,z,4.1,1.55+(i%3)*.13,3.25,a)}
- for(let i=0;i<12;i++){const a=i*TAU/12,x=Math.cos(a)*(7.6+(i%3)*.8),z=Math.sin(a)*(7.6+(i%2)*.8);ball(i%2?'#719d66':'#85ad70',x,-.38,z,3.15,.92+(i%4)*.17,2.73,a)}
+ // The nearest scenery is beyond the maximum camera sweep: corner radius 6.23
+ // plus maximum 4.70 boom. Keep hills entirely outside that circle so they can
+ // never fill the view from behind the explorer at the playable boundary.
+ box('#85a963',0,-.20,0,24,.15,24);box('#91b873',0,-.035,0,24,.025,24);
+ for(let i=0;i<3;i++){const a=(i+.3)*TAU/3,x=Math.cos(a)*21.0,z=Math.sin(a)*21.0;ball(i%2?'#769b83':'#86a88b',x,-.45,z,5.0,3.1+(i%3)*.26,4.2,a)}
+ for(let i=0;i<12;i++){const a=i*TAU/12,x=Math.cos(a)*(14.7+(i%3)*.8),z=Math.sin(a)*(14.7+(i%2)*.8);ball(i%2?'#719d66':'#85ad70',x,-.38,z,3.4,1.50+(i%4)*.10,2.9,a)}
  // Warm dirt lanes gently blend into grass, with irregular flagstone texture.
  for(const z of [-1.19,1.19]){box('#c7b28c',0,.015,z,2.52,.018,.235);for(let i=0;i<13;i++){const x=-2.38+i*.39,zz=z+(rnd(i+31)-.5)*.10;tube(i%3===0?'#d7c29c':'#e2d0ac',x,.037,zz,.14+rnd(i+45)*.036,.012,.102+rnd(i+57)*.022,rnd(i+19)*.6);if(i%3===0)tube('#c7b28c',x,.012,z+(i%2?.225:-.225),.18,.012,.06)}}
  box('#c7b28c',0,.013,-1.87,.22,.014,.68);for(let i=0;i<5;i++)tube('#e2d0ac',0,.029,-1.36-i*.23,.125,.010,.095,rnd(i+121));for(const side of [-1,1]){box('#c7b28c',side*3.35,.011,0,.165,.013,1.36);for(let i=0;i<5;i++)tube('#d7c29c',side*3.35,.024,-1.02+i*.52,.106,.009,.15,rnd(i+129))}
