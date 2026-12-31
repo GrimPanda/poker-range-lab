@@ -641,3 +641,8 @@ body.tracked-hand-ended #dashboard .coach-top #coachAction[data-confidence]{colo
 #pigHouseDialog .mesh-door-label,#pigHouseDialog .mesh-workshop-label{min-height:27px;font-size:11px;padding:2px 6px;line-height:1.2;background:#4d4536dc}
 #pigHouseDialog .room3d-mesh-stock{font-size:9px;line-height:1.12;white-space:normal;max-width:60px;text-align:center;padding:2px 3px;word-break:normal}
 
+
+/* v1.82 — quiet walk HUD: instructions beneath the room, not over the player. */
+#pigHouseDialog .room3d-walk-ui{justify-content:space-between}#pigHouseDialog .room3d-walk-hint[hidden]{display:none!important}#pigHouseDialog .room3d-walk-hint{display:block;background:transparent;color:#584d37;text-shadow:none;padding:4px 8px;margin:2px 0;font-size:11px;line-height:1.35;text-align:center}
+#pigHouseDialog .room3d-walk-ui .room3d-stick{background:#382e28a6}#pigHouseDialog .room3d-walk-mode .room3d-stage{height:clamp(370px,110vw,560px)}#pigHouseDialog.room3d-expanded .room3d-walk-mode .room3d-stage,#pigHouseDialog:fullscreen .room3d-walk-mode .room3d-stage{height:clamp(380px,68dvh,740px)}
+
