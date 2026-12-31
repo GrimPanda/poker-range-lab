@@ -32,7 +32,7 @@ function arrivalSpawn(door,obstacles=[],others=[],cells=[]){
  if(!door)return null;const ix=door.inX??0,iz=door.inZ??1,tx=-iz,tz=ix;
  // Enter inward from the matching threshold. Prefer a clear runway, then a
  // nearby clear tile, rather than depositing a pig in shelving or another pig.
- const candidates=[];for(const depth of (door.z>0?[82,62,48,108,136]:[48,62,82,108,136]))for(const side of [0,38,-38,76,-76,114,-114])candidates.push({x:door.x+ix*depth+tx*side,z:door.z+iz*depth+tz*side});
+ const candidates=[];for(const depth of (door.z>0?[108,136,82,62,48]:[48,62,82,108,136]))for(const side of [0,38,-38,76,-76,114,-114])candidates.push({x:door.x+ix*depth+tx*side,z:door.z+iz*depth+tz*side});
  const valid=p=>canWalk(p.x,p.z,obstacles,others);
  const runway=p=>valid(p)&&[12,24,36].every(d=>valid({x:p.x+ix*d,z:p.z+iz*d}));
  return candidates.find(runway)||candidates.find(valid)||cells.slice().sort((a,b)=>Math.hypot(a.x-door.x,a.z-door.z)-Math.hypot(b.x-door.x,b.z-door.z)).find(valid)||null

@@ -21,7 +21,7 @@ assert.deepEqual(assertLayout.map(d=>[d.id,d.x,d.z,d.inZ,d.yaw]),[['hay',0,180,-
 assert.deepEqual(R.doorLayout('hay',[{id:'nursery'},{id:'workshop'}]).map(d=>[d.x,d.z,d.yaw]),[[-190,-180,180],[190,-180,180]]);
 const shelves=[{x:0,z:-133,w:160,d:64},{x:-180,z:-70,w:110,d:52},{x:180,z:-70,w:110,d:52},{x:-218,z:58,w:63,d:54},{x:212,z:59,w:68,d:53},{x:210,z:133,w:65,d:43},{x:-230,z:145,w:40,d:32}];
 const front=R.arrivalSpawn(assertLayout[0],shelves,[],[]);
-assert(front&&front.z>60&&R.canWalk(front.x,front.z,shelves,[]));
+assert.deepEqual(front,{x:0,z:72},'Front arrival keeps the follow camera clear of door panels');assert(R.canWalk(front.x,front.z,shelves,[]));
 assert(R.canWalk(front.x,front.z-36,shelves,[]),'front runway');
 const alternate=R.arrivalSpawn(assertLayout[0],shelves,[front],[]);
 assert(alternate&&R.canWalk(alternate.x,alternate.z,shelves,[front]));
