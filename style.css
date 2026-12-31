@@ -580,3 +580,41 @@ body.tracked-hand-ended #dashboard .coach-top #coachAction[data-confidence]{colo
 
 /* Preserve the prior chapter readability pass inside immersive overlays. */
 .pig-house-dialog .room3d-stock-info,.pig-house-dialog .room3d-work-diary{font-size:14px;line-height:1.5;color:#403324}.pig-house-dialog .room3d-work-copy{font-size:13px;color:#403324;line-height:1.35}.pig-house-dialog .room3d-work-overlay .room3d-button{font-size:13px;min-height:44px}.pig-house-dialog .room3d-stock-count{font-size:13px!important;min-width:21px}.pig-house-dialog .room3d-info-panel .room3d-tip{font-size:13px;color:#403324}
+
+/* Larger real room geometry and optional following walk camera. */
+.room3d-stage{height:clamp(300px,85vw,440px)}.room3d-walk-mode .room3d-stage{height:clamp(360px,100vw,500px)}.room3d-walk-mode .room3d-world{transform:translateY(35px) scale(var(--r-scale,1)) rotateX(var(--r-pitch,-25deg)) rotateY(var(--r-yaw,0deg)) translate3d(var(--walk-x,0px),0,var(--walk-z,0px));transform-origin:0 0}.room3d-walk-mode .room3d-stage{perspective:790px;perspective-origin:50% 42%}.room3d-walk-ui[hidden],.room3d-walk-ui button[hidden]{display:none!important}.room3d-walk-ui{position:absolute;left:8px;right:8px;bottom:8px;display:flex;gap:9px;align-items:flex-end;z-index:30;pointer-events:none}.room3d-stick{width:86px;height:86px;border-radius:50%;background:#382e28b8;border:2px solid #e2ca9a;display:grid;place-items:center;pointer-events:auto;touch-action:none;box-shadow:0 3px 12px #0006}.room3d-stick-knob{display:block;width:36px;height:36px;border-radius:50%;background:#f4deb0;border:2px solid #ad976a;pointer-events:none;box-shadow:0 1px 5px #0005}.room3d-stick:focus-visible{outline:3px solid #f8e59e}.room3d-walk-hint{flex:1;color:#fbf2d9;text-shadow:0 1px 3px #000;background:#382b2099;border-radius:7px;padding:4px;font-size:11px}.room3d-walk-ui button{pointer-events:auto}.room3d-walk-mode .room3d-work-overlay{top:8px;bottom:auto;right:8px;left:auto;max-width:65%;opacity:.94}.room3d-walk-mode .room3d-pig-pivot[data-active=true] .room3d-pig-art{filter:drop-shadow(0 0 5px #f8db9a)}.room3d-walk-mode .room3d-work-pig[data-active=true] .room3d-pig-art svg{animation:none!important}.room3d-head .room3d-hud{flex-wrap:wrap;justify-content:flex-end}.room3d-head .room3d-hud .room3d-walk-toggle{font-size:18px}.room3d-expanded .room3d-stage,.pig-house-dialog:fullscreen .room3d-stage{height:clamp(340px,62dvh,660px)}@media(max-width:430px){.room3d-head{grid-template-columns:44px minmax(0,1fr);grid-template-areas:'map title' 'hud hud'}.room3d-map-button{grid-area:map}.room3d-head h3{grid-area:title}.room3d-hud{grid-area:hud;justify-content:space-between!important}.room3d-walk-hint{font-size:10px}.room3d-stick{width:76px;height:76px}}
+
+
+/* A directional illustrated avatar: rear when moving forward, front while backing, side when turning. */
+.pig-house-dialog .room3d-walk-hint{font-size:13px;line-height:1.35;color:#fff8e5}
+.pig-house-dialog .room3d-walk-ui .room3d-button{min-height:44px;padding:8px 10px;font-size:14px;font-weight:750;background:#f6e4ba;border-color:#8d7552;color:#44311f}
+.room3d-walk-mode .room3d-pig-pivot[data-active=true] .room3d-pig-art{filter:drop-shadow(0 0 5px #f8db9a)}
+.room3d-walk-mode .room3d-avatar-moving .room3d-pig-art svg{animation:room3d-avatar-trot .24s ease-in-out infinite alternate}
+@keyframes room3d-avatar-trot{from{transform:translateY(0) scale(1,.98)}to{transform:translateY(-3px) scale(.99,1.015)}}
+@media(prefers-reduced-motion:reduce){.room3d-walk-mode .room3d-avatar-moving .room3d-pig-art svg{animation:none!important}}
+@media(max-width:430px){.pig-house-dialog .room3d-walk-hint{font-size:12px}}
+
+/* Warm timber, indigo and amber details in the enlarged workshop; illustrated in original vectors. */
+.pig-house-dialog .room3d-view[data-room=workshop] .room3d-stage{background:radial-gradient(ellipse at 46% 30%,#9c7654 0,#60513d 44%,#352d27 100%);border-color:#997950}
+.pig-house-dialog .room3d-view[data-room=workshop] .room3d-floor{background:linear-gradient(114deg,transparent 12%,#ffe4a23b 18%,#fff1b127 34%,transparent 40%,transparent 64%,#ffdca521 71%,transparent 77%),repeating-linear-gradient(90deg,#a5724c 0 32px,#825437 32px 34px,#c19362 34px 66px,#926441 66px 68px);box-shadow:inset 0 0 30px #724e3466,inset 0 0 0 3px #7c5339}
+.pig-house-dialog .room3d-view[data-room=workshop] .room3d-wall{box-shadow:inset 0 0 30px #5f533e4d,inset 0 -13px #a47a51,inset 0 8px #8b654a}
+.room3d-timber{background:repeating-linear-gradient(0deg,#7c5437 0 4px,#91643d 5px 8px,#a77449 9px 13px);border:1px solid #5c402b;border-radius:2px;box-shadow:inset 0 2px #bd946888,0 2px 2px #402d2640;pointer-events:none}
+.pig-house-dialog .room3d-round-window{border-radius:50%;overflow:hidden;background:#b9d8c1;border:7px solid #9b6a45;box-shadow:0 0 0 3px #d4ae78,inset 0 0 0 2px #f1c899,0 2px 5px #523c3755;padding:0}
+.room3d-round-window svg{width:100%;height:100%;display:block;pointer-events:none}
+.room3d-round-window .room3d-pane{background:#9e7049;width:5px;max-height:100%;box-shadow:1px 0 #e4b57d}
+.room3d-round-window .room3d-pane.horizontal{width:100%;height:5px;box-shadow:0 1px #e4b57d}
+.room3d-lantern svg,.room3d-vine svg,.room3d-banner svg,.room3d-art-prop svg{height:100%;width:100%;display:block;pointer-events:none}
+.room3d-lantern{filter:drop-shadow(0 0 5px #ffe49f) drop-shadow(0 4px 6px #dba05c99)}
+.room3d-vine,.room3d-banner,.room3d-art-prop{filter:drop-shadow(1px 3px 2px #3a332d55)}
+.room3d-shelf-title{border:1px solid #8e6545;border-radius:3px;font:800 9px/1 system-ui,sans-serif;letter-spacing:.04em;color:#553822;box-shadow:0 2px 2px #65462e55}
+.room3d-view[data-room=workshop] .room3d-stock{gap:0;filter:drop-shadow(0 1px 1px #61432b44)}
+.room3d-view[data-room=workshop] .room3d-stock-icon{width:41px;height:28px;display:block}
+.room3d-view[data-room=workshop] .room3d-stock-icon svg{width:100%;height:100%;display:block}
+.room3d-stock-tag{width:100%;min-width:50px;padding:2px 3px;background:#f4dcb3;border:1px solid #90643c;border-radius:3px;display:flex;justify-content:space-between;align-items:center;gap:2px;box-shadow:0 1px 2px #4c392855}
+.room3d-stock-name{font:750 9px/1.12 system-ui,sans-serif;color:#503823;text-align:left;overflow-wrap:anywhere}
+.pig-house-dialog .room3d-stock-tag .room3d-stock-count{color:#fff9e7!important;background:#5a4936;min-width:16px;padding:1px 2px;font-size:11px!important;line-height:1.05}
+.pig-house-dialog .room3d-blueprint.workshop-blueprint-glow{background:repeating-linear-gradient(0deg,transparent 0 10px,#a8e9ed2b 10px 11px),repeating-linear-gradient(90deg,#3477a6 0 10px,#a8e9ed2b 10px 11px),#397ca5;color:#eef9fa;border:3px solid #e0bb80;box-shadow:0 0 8px #8cd7f6,inset 0 0 12px #d1f6ff88,0 3px 6px #392d2a66}
+.pig-house-dialog .room3d-blueprint.workshop-blueprint-glow small{color:#e8f8ff;text-shadow:0 1px #264e71;font-size:11px}
+.pig-house-dialog .room3d-view[data-room=workshop] .room3d-rug{border-color:#e4c28b;box-shadow:0 0 0 2px #805a6755,inset 0 0 16px #593b6a33}
+
+.pig-house-dialog .room3d-head .room3d-walk-toggle{width:auto;min-width:64px;padding:5px 7px;font-size:12px!important;font-weight:800;white-space:nowrap}.pig-house-dialog .room3d-head .room3d-walk-toggle[aria-pressed=true]{background:#715380;border-color:#b69570;color:#fff3d8}

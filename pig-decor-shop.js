@@ -36,7 +36,7 @@ const list=[
 ];
 const catalog=Object.fromEntries(list.map(([category,id,name,price,icon,pattern,source])=>[category+'-'+id,{id:category+'-'+id,category,name,price,icon,pattern,craftOnly:source==='craft'}]));
 const rooms=['hay','play','snack','nap','nursery','workshop'],integer=n=>Number.isSafeInteger(n)&&n>=0;
-const slots={wallpaper:[{id:'whole-wall',label:'Whole wall',x:0,y:-58,z:-122}],curtains:[{id:'window',label:'Window',x:0,y:-25,z:-120}],posters:[{id:'left',label:'Left wall',x:-120,y:-28,z:-125},{id:'right',label:'Right wall',x:120,y:-28,z:-125}],toys:[{id:'left',label:'Left floor',x:-115,y:49,z:42},{id:'center',label:'Center floor',x:0,y:49,z:-53},{id:'right',label:'Right floor',x:118,y:49,z:-31}]};
+const slots={wallpaper:[{id:'whole-wall',label:'Whole wall',x:0,y:-58,z:-194}],curtains:[{id:'window',label:'Window',x:0,y:-25,z:-192}],posters:[{id:'left',label:'Left wall',x:-120,y:-28,z:-197},{id:'right',label:'Right wall',x:120,y:-28,z:-197}],toys:[{id:'left',label:'Left floor',x:-115,y:49,z:42},{id:'center',label:'Center floor',x:0,y:49,z:-53},{id:'right',label:'Right floor',x:118,y:49,z:-31}]};
 const defaults={wallpaper:'whole-wall',curtains:'window',posters:'right',toys:'right'};const findSlot=(cat,id)=>slots[cat]?.find(v=>v.id===id);const object=v=>v&&typeof v==='object'&&!Array.isArray(v);
 function slotFor(s,room,cat){return findSlot(cat,s?.positions?.[room]?.[cat])||findSlot(cat,defaults[cat])||null}
 function seed(){return{coins:0,earned:0,spent:0,owned:[],placements:Object.fromEntries(rooms.map(r=>[r,{}])),positions:Object.fromEntries(rooms.map(r=>[r,{}]))}}
