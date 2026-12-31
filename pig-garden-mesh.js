@@ -47,11 +47,11 @@ for(const b of beds){const {index,x,z}=b,wx=walk?.78:b.wx,wz=walk?.59:b.wz,begin
  box('#8d623d',x,.08,z,wx+.045,.083,wz+.045);box(soil,x,.18,z,wx-.055,.045,wz-.055);
  for(const side of [-1,1]){box(selected?'#e4b95c':'#bd8a50',x,.16,z+side*wz,wx+.055,.085,.055);box(selected?'#e4b95c':'#bd8a50',x+side*wx,.16,z,.055,.085,wz);box('#d8a96e',x,.255,z+side*wz,wx+.065,.015,.066);box('#d8a96e',x+side*wx,.255,z,.065,.015,wz);for(const sx of [-1,1])box('#976941',x+sx*wx,.155,z+side*wz,.075,.145,.075)}
  if(v.kind==='empty'){for(let k=0;k<6;k++)ball(k%2?'#b18c63':'#8c6847',x+(k%3-1)*.36,.225,z+(k<3?-.24:.24),.07,.035,.045)}
- else for(let row=0;row<3;row++){const zz=z+(row-1)*.32;box(v.watered?'#78513c':'#b68454',x,.23,zz,.67,.025,.085);box(v.watered?'#51392c':'#895f41',x,.241,zz+.11,.64,.007,.013)}
+ else for(let row=0;row<3;row++){const zz=z+(row-1)*.32;box(v.watered?'#78513c':'#c08b56',x,.23,zz,.67,.034,.085);box(v.watered?'#51392c':'#795135',x,.241,zz+.11,.64,.012,.022);if(v.kind==='prepared')for(let k=0;k<3;k++)ball('#d3a66e',x+(k-1)*.38,.265,zz,.045,.018,.02)}
  if(v.watered){for(let k=0;k<4;k++)ball('#8e6c56',x+(k%2-.5)*.65,.266,z+(k<2?-.31:.02),.09,.009,.025)}
  if(p){const scale=v.kind==='seed'?.12:.25+.75*v.progress;
   for(let r=0;r<2;r++)for(let c=0;c<3;c++){const xx=x+(c-1)*.40,zz=z+(r-.5)*.52;
-   if(v.kind==='seed'){ball('#d5b678',xx,.266,zz,.033,.015,.027);continue}
+   if(v.kind==='seed'){ball('#725136',xx,.265,zz,.081,.016,.062);ball('#f1d293',xx,.285,zz,.041,.025,.032);continue}
    if(v.crop==='carrot'){if(v.progress>=.5){ball('#ed9553',xx,.27+.03*scale,zz,.08*scale,.07*scale,.075*scale);if(v.kind==='ripe')ball('#f2aa5e',xx,.32,zz,.093,.085,.085)}
     for(let k=0;k<4;k++){const a=k*TAU/4;ball(k%2?'#76a54c':'#91b957',xx+Math.cos(a)*.055*scale,.265+.19*scale,zz+Math.sin(a)*.055*scale,.036*scale,.19*scale,.045*scale,a)}}
    else if(v.crop==='clover'){for(let k=0;k<3;k++){const a=k*TAU/3;ball(k%2?'#76a94f':'#9ac16d',xx+Math.cos(a)*.105*scale,.28+.10*scale,zz+Math.sin(a)*.105*scale,.09*scale,.035*scale,.07*scale,a)}if(v.kind==='ripe')ball('#e0a5b9',xx,.42,zz,.055,.055,.055)}
@@ -61,13 +61,41 @@ for(const b of beds){const {index,x,z}=b,wx=walk?.78:b.wx,wz=walk?.59:b.wz,begin
  // Small carved sign and sandstone path lip. Selected planter border alone indicates selection.
  box('#ad7c47',x,.30,z+wz+.04,.018,.085,.018);box('#edd4a3',x,.37,z+wz+.035,.20,.065,.025);
  if(walk){const sx=b.wx/wx,sz=b.wz/wz;for(let i=begin;i<pieces.length;i++){const m=pieces[i].model;for(const j of [0,4,8])m[j]*=sx;for(const j of [2,6,10])m[j]*=sz;m[12]=x+(m[12]-x)*sx;m[14]=z+(m[14]-z)*sz}}
- targets.push({...b,p:[x,.42,z+b.wz+.04],label:'Bed '+(index+1)+' · '+v.label,kind:v.kind,selected});
+ targets.push({...b,p:[x,.42,z+b.wz+.04],label:'Bed '+(index+1)+' · '+v.label,kind:v.kind,crop:v.crop||null,selected});
 }
 return{pieces,targets,extent,depth}}
 function camera(scene,aspect,walk=null){if(walk){const x=clamp((Number(walk.x)||0)/100,-2.5,2.5),z=clamp((Number(walk.z)||0)/100,-2.2,2.2),a=-rad(Number(walk.yaw)||0),zoom=clamp(Number(walk.zoom)||1,.65,1.5),dist=1.50/zoom,height=clamp(.94+(Math.abs(Number(walk.pitch)||20)-20)*.018,.77,1.31);return{eye:[x+Math.sin(a)*dist,height,z+Math.cos(a)*dist],center:[x-Math.sin(a)*.72,.45,z-Math.cos(a)*.72],fov:rad(aspect<.8?79:72),near:.035,far:38,mode:'walk'}}const size=Math.max(scene.extent,scene.depth),center=[0,.07,0],d=(size+1.2)*2.55*Math.max(1,.91/aspect),yaw=rad(13),pitch=rad(61);return{eye:[Math.sin(yaw)*Math.cos(pitch)*d,Math.sin(pitch)*d,Math.cos(yaw)*Math.cos(pitch)*d],center,fov:rad(42),near:.1}}
 function smoothOutdoorCamera(previous,next,dt=33,gesture=false){if(!previous||previous.mode!=='walk'||next.mode!=='walk'||gesture||Math.hypot(...next.eye.map((v,i)=>v-previous.eye[i]))>.75)return next;const a=1-Math.exp(-clamp(dt,12,110)/62),lerp=(p,q)=>q.map((v,i)=>p[i]+(v-p[i])*a);return{...next,eye:lerp(previous.eye,next.eye),center:lerp(previous.center,next.center)}}
 function projectTargets(scene,cam,w,h){const vp=M.mul(M.perspective(cam.fov,w/h,cam.near,cam.far||50),M.view(cam.eye,cam.center));return scene.targets.map(t=>{const p=M.project(vp,t.p,w,h),corners=[[-1,-1],[-1,1],[1,-1],[1,1]].flatMap(([dx,dz])=>[.12,.45].map(y=>M.project(vp,[t.x+dx*(t.wx+.06),y,t.z+dz*(t.wz+.065)],w,h))).filter(Boolean),xx=corners.map(c=>c.x),yy=corners.map(c=>c.y);return p&&corners.length&&(cam.mode!=='walk'||p.x>=0&&p.x<=w&&p.y>=0&&p.y<=h)?{...t,x:p.x,y:p.y,radius:cam.mode==='walk'?Math.min(33,Math.max(21,(Math.max(...xx)-Math.min(...xx))/2)):Math.max(21,(Math.max(...xx)-Math.min(...xx))/2),depth:p.depth,bounds:{left:Math.min(...xx),right:Math.max(...xx),top:Math.min(...yy),bottom:Math.max(...yy)}}:null}).filter(Boolean)}
-function effectPieces(scene,effect){const bed=scene?.targets?.find(t=>t.index===effect?.index),palette={prep:'#e5bc83',plant:'#a3d37d',water:'#91d5e6',tend:'#f6da8c',harvest:'#f5bb64'},c=palette[effect?.kind];if(!bed||!c)return[];const {x,z}=bed,p=[];for(let i=0;i<9;i++){const a=i*TAU/9,px=x+Math.cos(a)*.55,pz=z+Math.sin(a)*.39,py=.35+(i%3)*.085;const sy=effect.kind==='water'?.056:.027;p.push({mesh:'sphere',color:col(c),model:M.trs(px,py,pz,.026,sy,.026)})}return p}
+// One short, bounded canonical-action vignette; no UI interaction targets or model writes.
+function effectPieces(scene,effect){const bed=scene?.targets?.find(t=>t.index===effect?.index);if(!bed||!['prep','plant','water','tend','harvest'].includes(effect.kind))return[];const {x,z,wx,wz}=bed,p=[],k=Math.min(1,wx/.68),add=(mesh,c,dx,y,dz,sx,sy,sz,a=0)=>p.push({mesh,color:col(c),model:M.trs(x+dx*k,y,z+dz*k,sx*k,sy*k,sz*k,a)}),box=(...a)=>add('cube',...a),ball=(...a)=>add('sphere',...a),tube=(...a)=>add('cylinder',...a);
+ function beam(c,x1,y1,x2,y2,dz,r){const angle=Math.atan2(-(x2-x1)*k,y2-y1),len=Math.hypot((x2-x1)*k,y2-y1)/2,m=M.trs(x+(x1+x2)/2*k,(y1+y2)/2,z+dz*k,r*k,len,r*k);m[0]=Math.cos(angle)*r*k;m[1]=Math.sin(angle)*r*k;m[4]=-Math.sin(angle)*len;m[5]=Math.cos(angle)*len;p.push({mesh:'cube',color:col(c),model:m})}
+ if(effect.kind==='prep'){
+  beam('#ac794b',-.39,.43,.20,.92,.10,.025);box('#8a948c',-.39,.40,.10,.12,.035,.105);box('#b4baba',-.39,.365,.10,.13,.015,.10);
+  for(let i=0;i<8;i++){const a=i*TAU/8;ball(i%2?'#b68251':'#e0ad75',Math.cos(a)*.45,.28+(i%3)*.078,Math.sin(a)*.34,.045,.026,.034)}
+ }else if(effect.kind==='plant'){
+  box('#e4bf7a',-.29,.49,.04,.15,.18,.045);box('#81a35c',-.29,.48,.091,.107,.082,.009);ball('#f7dc9d',-.29,.48,.105,.045,.036,.007);box('#f9e4bd',-.29,.665,.04,.15,.018,.047);
+  for(let i=0;i<6;i++){const xx=(i%3-1)*.27,zz=(i<3?-.18:.18);ball('#e8c784',xx,.32+(i%3)*.031,zz,.036,.023,.025)}
+  // Leaf emblem printed on seed packet; this is not extra growth.
+  ball('#a9cc78',-.33,.52,.106,.039,.023,.008);ball('#71994b',-.25,.54,.106,.039,.023,.008)
+ }else if(effect.kind==='water'){
+  tube('#7db4b6',-.31,.65,.02,.15,.14,.13);tube('#bed5ca',-.31,.80,.02,.10,.025,.09);tube('#537b7c',-.31,.82,.02,.072,.010,.066);
+  for(let i=0;i<6;i++){const a=i*PI/5;ball('#5f9697',-.46-Math.sin(a)*.13,.62+Math.cos(a)*.13,.02,.025,.025,.027)}
+  beam('#77acac',-.16,.66,.14,.77,.02,.052);ball('#b7d3ca',.16,.77,.02,.068,.045,.06);
+  for(let i=0;i<9;i++){const t=i/8;ball(i%2?'#a3dbef':'#74b9d7',.19+t*.34,.76-.40*t*t,.02+(i%3-1)*.045,.022,.035,.023)}
+ }else if(effect.kind==='tend'){
+  for(let i=0;i<6;i++){const a=i*TAU/6,dx=Math.cos(a)*.37,dz=Math.sin(a)*.31;ball(i%2?'#b7dc87':'#81b65b',dx,.40+(i%2)*.11,dz,.092,.018,.042,a);box('#fff0ab',dx,.52+(i%3)*.045,dz,.013,.046,.013);box('#fff0ab',dx,.52+(i%3)*.045,dz,.046,.013,.013)}
+ }else{
+  // Harvest basket; crop emblem only if the renderer actually saw the crop before clearing.
+  tube('#b48a4f',0,.38,0,.27,.105,.19);tube('#e4bd80',0,.49,0,.28,.025,.20);tube('#795437',0,.514,0,.23,.008,.155);
+  for(let i=0;i<7;i++){const a=i*PI/6;ball('#c99d5a',Math.cos(a)*.26,.53+Math.sin(a)*.28,0,.028,.028,.028)}
+  const crop=effect.crop;if(crop==='carrot'){ball('#ed9853',0,.55,0,.065,.125,.061);ball('#74a452',-.025,.68,0,.06,.05,.055)}
+  else if(crop==='clover'){for(let i=0;i<3;i++){const a=i*TAU/3;ball('#8fba62',Math.cos(a)*.075,.55,Math.sin(a)*.075,.07,.027,.06)}}
+  else if(crop==='daisy'){for(let i=0;i<5;i++){const a=i*TAU/5;ball('#fff4d7',Math.cos(a)*.075,.55,Math.sin(a)*.075,.046,.025,.045)}ball('#edbd55',0,.575,0,.04,.024,.04)}
+  for(let i=0;i<4;i++){const a=i*TAU/4;ball('#f7d284',Math.cos(a)*.40,.50+i*.055,Math.sin(a)*.32,.026,.044,.026)}
+ }
+ return p
+}
 function screenRay(cam,w,h,x,y){const norm=a=>{const q=Math.hypot(...a)||1;return a.map(v=>v/q)},cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],f=norm(cam.center.map((v,i)=>v-cam.eye[i])),r=norm(cross(f,[0,1,0])),u=cross(r,f),k=Math.tan(cam.fov/2);return norm(f.map((v,i)=>v+r[i]*(2*x/w-1)*k*w/h+u[i]*(1-2*y/h)*k))}
 function rayBed(scene,cam,w,h,x,y){const d=screenRay(cam,w,h,x,y);let best=null;for(const b of scene.targets){const lo=[b.x-b.wx-.045,0,b.z-b.wz-.045],hi=[b.x+b.wx+.045,.53,b.z+b.wz+.045];let a=cam.near,c=100;for(let j=0;j<3;j++){if(Math.abs(d[j])<1e-7){if(cam.eye[j]<lo[j]||cam.eye[j]>hi[j]){a=Infinity;break}continue}let m=(lo[j]-cam.eye[j])/d[j],n=(hi[j]-cam.eye[j])/d[j];if(m>n)[m,n]=[n,m];a=Math.max(a,m);c=Math.min(c,n)}if(a<=c&&(!best||a<best.t))best={index:b.index,t:a}}return best?.index??null}
 function rayGround(scene,cam,w,h,x,y){if(cam.mode!=='walk'||rayBed(scene,cam,w,h,x,y)!==null)return null;const d=screenRay(cam,w,h,x,y);if(d[1]>=-.0001)return null;const t=(.045-cam.eye[1])/d[1];if(t<cam.near)return null;const X=Math.round((cam.eye[0]+d[0]*t)*100),Z=Math.round((cam.eye[2]+d[2]*t)*100);return X>=bounds.minX&&X<=bounds.maxX&&Z>=bounds.minZ&&Z<=bounds.maxZ?{x:X,z:Z}:null}
