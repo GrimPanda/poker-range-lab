@@ -910,3 +910,19 @@ body.tracked-hand-ended #dashboard .coach-top #coachAction[data-confidence]{colo
 #pigHouseDialog .room3d-station-recipes button:disabled{background:#e1dac9;color:#665c4b;border-color:#aca08b;cursor:default}
 #pigHouseDialog .room3d-station-selected .room3d-target-chip{outline:2px solid #f9e4a9;box-shadow:0 0 0 3px #668355,0 2px 8px #40271099}
 @media(max-width:380px){#pigHouseDialog .room3d-stage .room3d-material-panel{right:5px;bottom:5px;width:min(275px,calc(100% - 10px));padding:6px}#pigHouseDialog .room3d-stage .room3d-material-heading{font-size:14px}#pigHouseDialog .room3d-stage .room3d-material-actions button{flex:1 1 44%}}
+/* Actual Workshop jobs: compact production badge plus per-job details in station. */
+#pigHouseDialog .room3d-production-badge[hidden],#pigHouseDialog .room3d-production-bar[hidden],#pigHouseDialog .room3d-production-list[hidden],#pigHouseDialog .room3d-production-notice[hidden]{display:none!important}
+#pigHouseDialog .room3d-production-badge{position:absolute;left:8px;top:36px;z-index:19;display:grid;gap:4px;max-width:calc(100% - 16px);min-height:44px;padding:5px 9px;border:1px solid #d8c69b;border-radius:10px;background:#3c4f39ed;color:#fff8db;box-shadow:0 2px 7px #35291a75;text-align:left;font-size:12px;font-weight:750;touch-action:manipulation}
+#pigHouseDialog .room3d-production-badge[data-finished=true]{background:#577449;color:#fffce0}
+#pigHouseDialog .room3d-production-badge-text{line-height:1.2;white-space:normal}
+#pigHouseDialog .room3d-production-bar{display:block;width:100%;height:7px;appearance:none;border:none;border-radius:9px;background:#d9cfb9;overflow:hidden;color:#6d9866;accent-color:#6d9866}
+#pigHouseDialog .room3d-production-bar::-webkit-progress-bar{border-radius:9px;background:#d9cfb9}
+#pigHouseDialog .room3d-production-bar::-webkit-progress-value{border-radius:9px;background:linear-gradient(90deg,#bbd18c,#8bb875)}
+#pigHouseDialog .room3d-production-bar::-moz-progress-bar{border-radius:9px;background:#91b878}
+#pigHouseDialog .room3d-production-list{display:grid;gap:5px;margin:5px 0}
+#pigHouseDialog .room3d-production-job{display:grid;gap:4px;padding:6px 7px;background:#e9eedb;border:1px solid #b1bf9b;border-radius:8px;color:#324a31}
+#pigHouseDialog .room3d-production-job-head{display:flex;justify-content:space-between;gap:6px;align-items:first baseline;font-size:12px;line-height:1.2}
+#pigHouseDialog .room3d-production-time{font-family:ui-monospace,monospace;font-size:12px;font-weight:850;color:#344b32;white-space:nowrap}
+#pigHouseDialog .room3d-production-output{font-size:11px;color:#4c5b3d;font-weight:650}
+@media(prefers-reduced-motion:no-preference){#pigHouseDialog .room3d-production-bar::-webkit-progress-value{transition:width .2s linear}}
+#pigHouseDialog .room3d-production-notice{margin:4px 0;padding:5px 6px;border-radius:7px;background:#dfead5;color:#365332;font-size:12px;font-weight:750}
