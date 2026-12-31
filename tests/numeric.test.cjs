@@ -47,5 +47,5 @@ const html=fs.readFileSync(__dirname+'/../index.html','utf8'),app=fs.readFileSyn
 const fields=html.match(/<input\b[^>]*type="number"[^>]*>/g);
 assert.equal(fields.length,7);for(const f of fields){assert.match(f,/enterkeyhint="done"/);assert.match(f,/inputmode="decimal"/)}
 assert.match(app,/const fieldValue=id=>KedderNumeric.value/);assert.match(app,/ids.map\(id=>\[id,fieldValue\(id\)\]\)/);assert.match(app,/KedderNumeric.install\(document\)/);
-assert.match(sw,/numeric.js\?v=1.87/);assert(html.indexOf('id="simplePosition"')<html.indexOf('id="coachAction"'));assert.match(html,/id="historyExamples"/);assert.match(html,/id="handResultDetails"/);
+assert.match(sw,/numeric.js\?v=1.88/);assert(html.indexOf('id="simplePosition"')<html.indexOf('id="coachAction"'));assert.match(html,/id="historyExamples"/);assert.match(html,/id="handResultDetails"/);
 console.log('PASS: all seven amount fields, transactional focus clear, no persistence until commit, Done/Enter/Tab/blur/IME, escape/invalid restore, intentional zero and optional Clear, programmatic updates, disclosure and cache wiring.');
