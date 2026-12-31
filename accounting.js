@@ -47,5 +47,12 @@ function migrate({contributionMode,callMode,historyMode,history,hasRecordedActio
  const recorded=Boolean(hasRecordedAction??(street>0||locked||ended));
  return {contributionMode:['auto','manual','recorded','recorded-unknown'].includes(contributionMode)?contributionMode:recorded?'recorded':paid>0?'manual':'auto',callMode:['auto','manual'].includes(callMode)?callMode:cost>0?'manual':'auto',historyMode:['auto','manual'].includes(historyMode)?historyMode:history&&history!=='unknown'?'manual':'auto',hasRecordedAction:recorded,pastIncomplete:Boolean(pastIncomplete)};
 }
-return {forcedContribution,forcedCall,inferHistory,historyCompatible,migrate};
+// The remaining stack is an explicitly entered personal balance, never the pot or effective stack.
+function allInAction({remaining,cost,street,priceKnown}){
+ if(!priceKnown||remaining===''||remaining==null||cost===''||cost==null)return null;
+ const n=Number(remaining),due=Number(cost);if(!Number.isFinite(n)||n<=0||!Number.isFinite(due)||due<0)return null;
+ const name=due>0?(n<=due?'Call':'Raise'):street===0?'Raise':'Bet';
+ return {name,n,allIn:true,shortCall:due>n};
+}
+return {forcedContribution,forcedCall,inferHistory,historyCompatible,migrate,allInAction};
 });

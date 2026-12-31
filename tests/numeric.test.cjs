@@ -45,7 +45,7 @@ x.el.focus();x.el.value='0';x.el.dispatchEvent(new E('input'));assert.equal(x.sa
 x=setup('600',true);x.el.focus();x.el.blur();assert.equal(x.saved,'600');x.el.focus();x.clear.dispatchEvent(new E('click'));assert.equal(x.saved,'');assert.equal(x.el.value,'');
 const html=fs.readFileSync(__dirname+'/../index.html','utf8'),app=fs.readFileSync(__dirname+'/../app.js','utf8'),sw=fs.readFileSync(__dirname+'/../sw.js','utf8');
 const fields=html.match(/<input\b[^>]*type="number"[^>]*>/g);
-assert.equal(fields.length,6);for(const f of fields){assert.match(f,/enterkeyhint="done"/);assert.match(f,/inputmode="decimal"/)}
+assert.equal(fields.length,7);for(const f of fields){assert.match(f,/enterkeyhint="done"/);assert.match(f,/inputmode="decimal"/)}
 assert.match(app,/const fieldValue=id=>KedderNumeric.value/);assert.match(app,/ids.map\(id=>\[id,fieldValue\(id\)\]\)/);assert.match(app,/KedderNumeric.install\(document\)/);
-assert.match(sw,/numeric.js\?v=1.78/);assert(html.indexOf('id="simplePosition"')<html.indexOf('id="coachAction"'));assert.match(html,/id="historyExamples"/);assert.match(html,/id="handResultDetails"/);
-console.log('PASS: all six amount fields, transactional focus clear, no persistence until commit, Done/Enter/Tab/blur/IME, escape/invalid restore, intentional zero and optional Clear, programmatic updates, disclosure and cache wiring.');
+assert.match(sw,/numeric.js\?v=1.79/);assert(html.indexOf('id="simplePosition"')<html.indexOf('id="coachAction"'));assert.match(html,/id="historyExamples"/);assert.match(html,/id="handResultDetails"/);
+console.log('PASS: all seven amount fields, transactional focus clear, no persistence until commit, Done/Enter/Tab/blur/IME, escape/invalid restore, intentional zero and optional Clear, programmatic updates, disclosure and cache wiring.');

@@ -87,3 +87,15 @@ console.log('PASS: direct call amount (BB1000/SB500/owed1015), clear separation,
 console.log('PASS: context-sensitive actions and Fold zero-add across quick, custom stale amount, recommended and known blind; prior amount preserved, no duplicate on refresh.');
 console.log('PASS: single-card street correction preserves prior chips/history and journal; turn gap with river retains later round until corrected.');
 console.log('PASS: automatic SB300/BB600 + call300, no pot double-count, logged call increment and later action, refresh/undo/street/new hand, BB check, correction/auto restoration, unknown contribution preserved, CALL advice → Fold override and journal loss.');
+
+// Record the player's entered remaining stack, not effective stack or total pot.
+assert.equal(accounting.allInAction({remaining:'',cost:300,street:0,priceKnown:true}),null);
+assert.equal(accounting.allInAction({remaining:900,cost:300,street:0,priceKnown:false}),null);
+assert.deepEqual(accounting.allInAction({remaining:200,cost:300,street:0,priceKnown:true}),{name:'Call',n:200,allIn:true,shortCall:true});
+assert.deepEqual(accounting.allInAction({remaining:300,cost:300,street:0,priceKnown:true}),{name:'Call',n:300,allIn:true,shortCall:false});
+assert.equal(accounting.allInAction({remaining:900,cost:0,street:1,priceKnown:true}).name,'Bet');
+assert.equal(accounting.allInAction({remaining:900,cost:0,street:0,priceKnown:true}).name,'Raise');
+h=harness();h.change('betHistory','blinds');h.change('effectiveStack','150');h.$('quickAllIn').onclick();assert(h.$('recordAllIn').disabled);h.change('allInStack','900');assert(!h.$('recordAllIn').disabled);h.$('recordAllIn').onclick();assert.deepEqual(h.vals(),[1200,1800,0]);assert.equal(h.db().hands[0].actions[0].action,'Raise');assert.equal(h.db().hands[0].actions[0].allIn,true);assert.equal(h.db().hands[0].actions[0].amount,900);assert(h.state().allIn);assert(h.$('quickOverrides').hidden);h.$('quickFold').onclick();assert.equal(h.db().hands[0].actions.length,1);
+h=harness(h.dump());assert(h.state().allIn);h.$('saveWin').onclick();assert.equal(h.db().hands[0].outcome,'win');h.$('saveWin').onclick();assert.equal(h.db().hands.length,1);assert.equal(h.db().hands[0].actions.length,1);h.$('undoAction').onclick();assert(h.state().allIn);assert(!h.state().ended);assert.equal(h.db().hands[0].outcome,undefined);h.$('saveSplit').onclick();assert.equal(h.db().hands[0].outcome,'split');h.$('saveUnknown').onclick();assert.equal(h.db().hands[0].outcome,'unknown');h.$('newTrackedHand').onclick();assert(!h.state().allIn);assert(!h.state().ended);
+h=harness();h.change('betHistory','blinds');h.$('quickAllIn').onclick();h.change('allInStack','200');h.$('recordAllIn').onclick();assert.deepEqual(h.vals(),[500,1100,0]);assert.equal(h.db().hands[0].actions[0].action,'Call');assert(h.db().hands[0].actions[0].shortCall);h.$('undoAction').onclick();assert.deepEqual(h.vals(),[300,900,300]);assert(!h.state().allIn);assert.equal(h.db().hands.length,0);
+console.log('PASS: actual all-in remaining stack, short call, no duplicate, refresh, results and undo.');
