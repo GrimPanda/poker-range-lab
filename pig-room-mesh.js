@@ -1,5 +1,5 @@
 /* Wheekwood: lightweight procedural true WebGL room meshes; no third-party runtime. */
-(function(root,factory){const api=factory();if(typeof module==='object'&&module.exports)module.exports=api;else root.KedderRoomMesh=api})(typeof globalThis!=='undefined'?globalThis:this,function(){
+(function(root,factory){const api=factory();if(typeof module==='object'&&module.exports)module.exports=api;else{root.KedderRoomMesh=api;root.KedderDecorThumb={render:api.decorThumb,apply:api.applyDecorThumb}}})(typeof globalThis!=='undefined'?globalThis:this,function(){
 'use strict';
 const TAU=Math.PI*2,PI=Math.PI,rad=d=>d*PI/180,clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
 function mul(a,b){const c=new Float32Array(16);for(let j=0;j<4;j++)for(let i=0;i<4;i++)for(let k=0;k<4;k++)c[4*j+i]+=a[k*4+i]*b[4*j+k];return c}
@@ -241,6 +241,42 @@ function build(plan,state={},motion={}){const pieces=[],targets=[];const add=(me
  }
  pieces.push(...familyOfferingPieces(plan,care,Number(motion.at??0),motion.reduced));return{pieces,targets,staticScene}
 }
+/* A cached, lightweight orthographic miniature of the real decor pieces.
+   Never creates a GL context or changes a room. Catalog identifiers are resolved
+   against the canonical catalog; SVG output consists only of generated geometry. */
+const thumbCache=new Map();
+function decorThumb(item){
+ const catalog=globalThis.KedderDecorShop?.catalog||(typeof module==='object'&&module.exports?require('./pig-decor-shop.js').catalog:null),id=typeof item==='string'?item:item?.id,d=catalog&&Object.prototype.hasOwnProperty.call(catalog,id)?catalog[id]:null;
+ if(!d)return '';if(thumbCache.has(id))return thumbCache.get(id);
+ const category=d.category,base={room:'play',chapter:false,doors:[],residents:[],items:{},positions:{}},plan={...base,items:{[category]:d},positions:{toys:{x:0,z:0},posters:{x:0}},paper:category==='wallpaper'?d.pattern:undefined};
+ const key=q=>q.mesh+'|'+q.color.join(',')+'|'+[...q.model].join(','),old=new Set(build(base).pieces.map(key));let pieces=build(plan).pieces.filter(q=>!old.has(key(q)));
+ const paper=category==='wallpaper',flat=category!=='toys',right=flat?[1,0,0]:norm([1,0,-.36]),up=flat?[0,1,0]:norm([-.14,1,-.39]),eye=norm(cross(right,up)),project=p=>[dot(p,right),-dot(p,up),dot(p,eye)];
+ // The curtain window is a neutral setting from the existing room model.
+ if(category==='curtains'){const window=build(base).pieces.filter(q=>{const m=q.model;return Math.abs(m[12])<.39&&m[13]>.85&&m[13]<1.65&&m[14]>-1.96&&m[14]<-1.77});pieces.push(...window)}
+ // A wallpaper tile is a close crop of the actual decorated rear wall, not an
+ // unrelated CSS sample. Exclude side wall strips/other baseline objects.
+ if(paper)pieces=pieces.filter(q=>{const m=q.model;return Math.abs(m[12])<2.5&&m[14]<-1.95&&m[14]>-2.1});
+ const records=[],all=[];
+ const local=(m,p)=>[m[12]+m[0]*p[0]+m[4]*p[1]+m[8]*p[2],m[13]+m[1]*p[0]+m[5]*p[1]+m[9]*p[2],m[14]+m[2]*p[0]+m[6]*p[1]+m[10]*p[2]];
+ const rgb=(c,shade=1)=>'#'+c.slice(0,3).map(v=>Math.round(clamp(v*shade,0,1)*255).toString(16).padStart(2,'0')).join('');
+ const add=(type,pts,c,shade=1,extra={})=>{all.push(...pts);records.push({type,pts,c:rgb(c,shade),alpha:c[3],depth:pts.reduce((n,p)=>n+p[2],0)/pts.length,...extra})};
+ for(const q of pieces){const m=q.model,c=q.color,center=project([m[12],m[13],m[14]]);
+  if(q.mesh==='sphere'){const u=[0,4,8].map(i=>dot([m[i],m[i+1],m[i+2]],right)),v=[0,4,8].map(i=>-dot([m[i],m[i+1],m[i+2]],up)),a=dot(u,u),b=dot(u,v),e=dot(v,v),r=Math.hypot(a-e,2*b),rx=Math.sqrt(Math.max(1e-8,(a+e+r)/2)),ry=Math.sqrt(Math.max(1e-8,(a+e-r)/2)),angle=.5*Math.atan2(2*b,a-e),pts=[];
+   for(let j=0;j<24;j++){const t=j*TAU/24,dx=rx*Math.cos(t),dy=ry*Math.sin(t);pts.push([center[0]+dx*Math.cos(angle)-dy*Math.sin(angle),center[1]+dx*Math.sin(angle)+dy*Math.cos(angle),center[2]])}add('ellipse',pts,c,1,{center,rx,ry,angle});
+  }else if(q.mesh==='cube'){const faces=[[[0,0,1],[-1,-1,1],[1,-1,1],[1,1,1],[-1,1,1]],[[0,0,-1],[1,-1,-1],[-1,-1,-1],[-1,1,-1],[1,1,-1]],[[1,0,0],[1,-1,1],[1,-1,-1],[1,1,-1],[1,1,1]],[[-1,0,0],[-1,-1,-1],[-1,-1,1],[-1,1,1],[-1,1,-1]],[[0,1,0],[-1,1,1],[1,1,1],[1,1,-1],[-1,1,-1]],[[0,-1,0],[-1,-1,-1],[1,-1,-1],[1,-1,1],[-1,-1,1]]];
+   for(const [normal,...verts] of faces){const n=norm([m[0]*normal[0]+m[4]*normal[1]+m[8]*normal[2],m[1]*normal[0]+m[5]*normal[1]+m[9]*normal[2],m[2]*normal[0]+m[6]*normal[1]+m[10]*normal[2]]);if(dot(n,eye)>.0001)add('poly',verts.map(v=>project(local(m,v))),c,flat?1:.86+.14*Math.max(0,dot(n,norm([-.4,1,.7]))))}
+  }else if(q.mesh==='cylinder'){const rings=[-1,1].map(y=>Array.from({length:20},(_,i)=>project(local(m,[Math.cos(i*TAU/20),y,Math.sin(i*TAU/20)]))));
+   for(let i=0;i<20;i++){const j=(i+1)%20,a=(i+.5)*TAU/20,n=norm([m[0]*Math.cos(a)+m[8]*Math.sin(a),m[1]*Math.cos(a)+m[9]*Math.sin(a),m[2]*Math.cos(a)+m[10]*Math.sin(a)]);if(dot(n,eye)>.0001)add('poly',[rings[0][i],rings[0][j],rings[1][j],rings[1][i]],c,.87+.13*Math.max(0,dot(n,norm([-.4,1,.7]))))}
+   const axis=norm([m[4],m[5],m[6]]);add('poly',rings[dot(axis,eye)>=0?1:0],c);
+  }
+ }
+ if(!records.length)return '';const xs=all.map(p=>p[0]),ys=all.map(p=>p[1]),loX=paper?-1.25:Math.min(...xs),hiX=paper?1.25:Math.max(...xs),loY=paper?-1.76:Math.min(...ys),hiY=paper?-.06:Math.max(...ys),scale=Math.min(106/Math.max(.01,hiX-loX),76/Math.max(.01,hiY-loY)),cx=(loX+hiX)/2,cy=(loY+hiY)/2,n=v=>Number(v.toFixed(2)),X=x=>n((x-cx)*scale+60),Y=y=>n((y-cy)*scale+45);
+ const svg=records.sort((a,b)=>a.depth-b.depth).map(r=>r.type==='ellipse'?'<ellipse cx="'+X(r.center[0])+'" cy="'+Y(r.center[1])+'" rx="'+n(r.rx*scale)+'" ry="'+n(r.ry*scale)+'" transform="rotate('+n(r.angle*180/PI)+' '+X(r.center[0])+' '+Y(r.center[1])+')" fill="'+r.c+'" opacity="'+n(r.alpha)+'"/>':'<polygon points="'+r.pts.map(p=>X(p[0])+','+Y(p[1])).join(' ')+'" fill="'+r.c+'" opacity="'+n(r.alpha)+'"/>').join('');
+ // Nested viewBox provides clipping for the wall sample and is unique-ID-free.
+ const out='<svg class="decor-thumb-art" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 90" width="100%" height="100%" aria-hidden="true" focusable="false" preserveAspectRatio="xMidYMid meet"><rect width="120" height="90" rx="11" fill="#f6ead5"/>'+svg+'</svg>';
+ thumbCache.set(id,out);return out
+}
+function applyDecorThumb(node,item){const svg=decorThumb(item);if(!node||!svg)return false;node.innerHTML=svg;node.setAttribute?.('aria-hidden','true');node.style&&(node.style.background='');return true}
 function batchOpaque(pieces,source){const groups=new Map();for(const p of pieces){if(p.color[3]<1)continue;const mesh=source[p.mesh];if(!mesh)continue;const key=p.color.join(','),m=p.model;let list=groups.get(key);if(!list){list=[];groups.set(key,list)}let g=list.at(-1);if(!g||g.verts.length/6+mesh.verts.length/6>65000){g={color:p.color,verts:[],indices:[]};list.push(g)}const offset=g.verts.length/6,sx=Math.hypot(m[0],m[1],m[2]),sy=Math.hypot(m[4],m[5],m[6]),sz=Math.hypot(m[8],m[9],m[10]);for(let i=0;i<mesh.verts.length;i+=6){const [x,y,z,nx,ny,nz]=mesh.verts.subarray(i,i+6),n=norm([m[0]*nx/(sx*sx)+m[4]*ny/(sy*sy)+m[8]*nz/(sz*sz),m[1]*nx/(sx*sx)+m[5]*ny/(sy*sy)+m[9]*nz/(sz*sz),m[2]*nx/(sx*sx)+m[6]*ny/(sy*sy)+m[10]*nz/(sz*sz)]);g.verts.push(m[0]*x+m[4]*y+m[8]*z+m[12],m[1]*x+m[5]*y+m[9]*z+m[13],m[2]*x+m[6]*y+m[10]*z+m[14],...n)}for(const i of mesh.indices)g.indices.push(i+offset)}return [...groups.values()].flat().map(g=>({color:g.color,verts:new Float32Array(g.verts),indices:new Uint16Array(g.indices)}))}
 function mount({canvas,onPick=()=>{},onGround=()=>{},onTargets=()=>{},onLost=()=>{},reduced=()=>false,canPick=()=>true}){
  const gl=canvas?.getContext?.('webgl',{alpha:false,antialias:true,preserveDrawingBuffer:false});if(!gl)return null;
@@ -263,5 +299,5 @@ function mount({canvas,onPick=()=>{},onGround=()=>{},onTargets=()=>{},onLost=()=
  function destroy(){alive=false;stopWorkTimer();canvas.removeEventListener('webglcontextlost',lost);canvas.removeEventListener('pointerdown',down);canvas.removeEventListener('pointerup',up);canvas.removeEventListener('pointercancel',cancel);doc?.removeEventListener?.('pointerup',releaseOutside,true);doc?.removeEventListener?.('pointercancel',releaseOutside,true);for(const b of Object.values(gpu)){gl.deleteBuffer(b.vb);gl.deleteBuffer(b.ib)}releaseBatches();gl.deleteProgram(program);onTargets([])}
  return {render,resize,destroy,needsFrame:()=>alive&&!reduced()&&lastCam&&targetCamera&&lastCam.mode==='walk'&&Math.max(Math.hypot(...sub(lastCam.eye,targetCamera.eye)),Math.hypot(...sub(lastCam.center,targetCamera.center)))>.008,targets:()=>hit.slice()}
 }
-return{mount,build,familyOfferingPieces,mainRoomArt,mainWindowArt,familyNookPieces,rayFamilyHit,CARE_DURATIONS,validCareEffect,carePose,careVisualPieces,expeditionBoardPieces,expeditionRecords,expeditionFeedbackPieces,rayExpeditionHit,nurseryStationPieces,nurseryTrainingRecord,nurseryTrainingPieces,rayNurseryHit,activeWork,productionPieces,cutawayWalls,visibleRoom,wallSection,gaitPose,batchOpaque,doorSpecs,roomCamera,rayDoorHit,rayMaterialHit,rayFloorHit,smoothCamera,sphere,cube,cylinder,mul,trs,perspective,view,project};
+return{mount,build,decorThumb,applyDecorThumb,familyOfferingPieces,mainRoomArt,mainWindowArt,familyNookPieces,rayFamilyHit,CARE_DURATIONS,validCareEffect,carePose,careVisualPieces,expeditionBoardPieces,expeditionRecords,expeditionFeedbackPieces,rayExpeditionHit,nurseryStationPieces,nurseryTrainingRecord,nurseryTrainingPieces,rayNurseryHit,activeWork,productionPieces,cutawayWalls,visibleRoom,wallSection,gaitPose,batchOpaque,doorSpecs,roomCamera,rayDoorHit,rayMaterialHit,rayFloorHit,smoothCamera,sphere,cube,cylinder,mul,trs,perspective,view,project};
 });

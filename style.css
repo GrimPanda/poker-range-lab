@@ -1057,3 +1057,19 @@ body.tracked-hand-ended #dashboard .coach-top #coachAction[data-confidence]{colo
  #pigHouseDialog .garden-field-head strong{flex:1 0 auto}
  #pigHouseDialog .garden-field .garden-field-activity{flex:1 1 80px;max-width:none}
 }
+/* Compact ownership cues, consistent with the original cottage palette. */
+#pigHouseDialog .shop-owned-filter{margin:2px 0 8px;min-height:44px;color:#36572e;background:#edf3d2;border-color:#9caf73;font-weight:750}
+#pigHouseDialog .shop-owned-filter[aria-pressed=true]{color:#fffdf3;background:#456438;border-color:#294523}
+#pigHouseDialog .shop-item[data-owned=true]{border-color:#90ae70;background:#f5f9e8}
+#pigHouseDialog .shop-item[data-placed=true]{box-shadow:inset 0 0 0 2px #82a462}
+#pigHouseDialog .shop-swatch{height:64px}
+#pigHouseDialog .shop-item>small{color:#604b33}
+#pigHouseDialog .shop-item>button{min-height:44px}
+#pigHouseDialog .shop-item[data-owned=true]>button{color:#fffdf3;background:#496c3c;border-color:#294523}
+#pigHouseDialog .shop-empty-owned{grid-column:1/-1;color:#504633;font-size:13px;padding:8px}
+@media(max-width:500px){#pigHouseDialog .shop-categories{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}#pigHouseDialog .shop-categories button{min-height:44px;line-height:1.25;white-space:normal}}
+
+#pigHouseDialog .room3d-view > .room-decor-pending{scroll-margin-top:8px;margin:0;padding:6px;gap:4px}
+#pigHouseDialog .room3d-view > .room-decor-pending .room-decor-pending-text{font-size:12px;line-height:1.25}
+
+#pigHouseDialog .shop-swatch .decor-thumb-art,#pigHouseDialog .room-decor-swatch .decor-thumb-art{width:100%;height:100%;display:block;pointer-events:none}
