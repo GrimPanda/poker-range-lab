@@ -1073,3 +1073,39 @@ body.tracked-hand-ended #dashboard .coach-top #coachAction[data-confidence]{colo
 #pigHouseDialog .room3d-view > .room-decor-pending .room-decor-pending-text{font-size:12px;line-height:1.25}
 
 #pigHouseDialog .shop-swatch .decor-thumb-art,#pigHouseDialog .room-decor-swatch .decor-thumb-art{width:100%;height:100%;display:block;pointer-events:none}
+/* The assembly card now lives over the physical workshop, not an obscured full-screen modal. */
+#pigHouseDialog .room3d-stage.room3d-blueprint-open{height:clamp(450px,68dvh,690px);min-height:430px;touch-action:pan-y}
+#pigHouseDialog .bp-overlay.bp-in-room{position:absolute;inset:0;z-index:45;place-items:end end;padding:7px;background:linear-gradient(180deg,transparent 15%,#37271c16 65%,#35251d44);backdrop-filter:none;touch-action:pan-y}
+#pigHouseDialog .bp-in-room .bp-card{width:min(100%,352px);max-height:84%;border-radius:14px;border-color:#b58c64;box-shadow:0 7px 24px #26160e8c;touch-action:pan-y}
+#pigHouseDialog .bp-in-room .bp-header{padding:5px 8px;gap:5px}
+#pigHouseDialog .bp-in-room .bp-header h2{font-size:18px;margin:0}
+#pigHouseDialog .bp-in-room .bp-eyebrow{font-size:9px}
+#pigHouseDialog .bp-in-room .bp-close{width:44px;min-width:44px;height:44px;min-height:44px}
+#pigHouseDialog .bp-in-room .bp-body{padding:6px 8px;gap:5px}
+#pigHouseDialog .bp-in-room .bp-progress-row{font-size:12px;gap:6px}
+#pigHouseDialog .bp-in-room .bp-stock{padding:3px 4px;min-height:40px;gap:3px}
+#pigHouseDialog .bp-in-room .bp-stock .bp-art{width:31px;height:29px}
+#pigHouseDialog .bp-in-room .bp-stock strong,#pigHouseDialog .bp-in-room .bp-stock .bp-qty,#pigHouseDialog .bp-in-room .bp-stock-placed{font-size:11px}
+#pigHouseDialog .bp-in-room .bp-stock-note{font-size:11px;margin:0}
+#pigHouseDialog .bp-in-room .bp-staged-bench{padding:4px}
+#pigHouseDialog .bp-in-room .bp-blueprint-board{height:clamp(113px,26vw,145px)}
+#pigHouseDialog .bp-in-room .bp-physical-slot .bp-art{height:31px}
+#pigHouseDialog .bp-in-room .bp-physical-slot small,#pigHouseDialog .bp-in-room .bp-stage-note span{font-size:10px}
+#pigHouseDialog .bp-in-room .bp-stage-note{padding:3px 5px;gap:2px}
+#pigHouseDialog .bp-in-room .bp-stage-note strong,#pigHouseDialog .bp-in-room .bp-question{font-size:12px;margin:0}
+#pigHouseDialog .bp-in-room .bp-choice-grid{gap:4px}
+#pigHouseDialog .bp-in-room .bp-choice{min-height:48px;padding:3px;gap:2px}
+#pigHouseDialog .bp-in-room .bp-choice .bp-art{height:23px;width:28px}
+#pigHouseDialog .bp-in-room .bp-choice strong{font-size:11px}
+#pigHouseDialog .bp-in-room .bp-copy,#pigHouseDialog .bp-in-room .bp-hint,#pigHouseDialog .bp-in-room .bp-status{font-size:11px;line-height:1.3;margin:2px}
+#pigHouseDialog .bp-in-room .bp-button{min-height:44px;padding:4px 7px}
+#pigHouseDialog .bp-in-room .bp-reveal{position:relative;overflow:hidden;gap:4px;padding:6px}
+#pigHouseDialog .bp-in-room .bp-finished-art{width:min(180px,74%);margin:auto}
+#pigHouseDialog .bp-reveal-burst{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+#pigHouseDialog .bp-reveal-burst>span{position:absolute;left:50%;top:45%;color:#fff1a7;text-shadow:0 0 6px #c6893c;font-size:20px;opacity:0;transform:rotate(calc(var(--burst-i) * 45deg)) translateY(-65px)}
+@media(prefers-reduced-motion:no-preference){
+ #pigHouseDialog .bp-new-reveal .bp-finished-art{animation:bp-assembly-glow 3.9s cubic-bezier(.2,.8,.2,1) both}
+ #pigHouseDialog .bp-new-reveal .bp-reveal-burst>span{animation:bp-assembly-burst 3.8s ease-out both;animation-delay:calc(var(--burst-i) * .08s)}
+ @keyframes bp-assembly-glow{0%{transform:scale(.78) translateY(8px);filter:brightness(.8);opacity:.3}18%{transform:scale(1.06);filter:brightness(1.28);opacity:1}48%{transform:scale(1) translateY(-4px);filter:brightness(1.06)}100%{transform:none;filter:none;opacity:1}}
+ @keyframes bp-assembly-burst{0%,8%{opacity:0;transform:rotate(calc(var(--burst-i) * 45deg)) translateY(0) scale(.25)}22%{opacity:1;transform:rotate(calc(var(--burst-i) * 45deg)) translateY(-46px) scale(1.1)}75%{opacity:.8;transform:rotate(calc(var(--burst-i) * 45deg)) translateY(-80px) scale(.7)}100%{opacity:0;transform:rotate(calc(var(--burst-i) * 45deg)) translateY(-110px) scale(.2)}}
+}
