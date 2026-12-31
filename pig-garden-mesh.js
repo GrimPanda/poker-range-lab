@@ -11,9 +11,9 @@ const add=(mesh,c,x,y,z,sx,sy,sz,angle=0)=>pieces.push({mesh,color:col(c),model:
 const extent=Math.max(walk?4.50:2.15,...beds.map(b=>Math.abs(b.x)+1.12)),depth=Math.max(walk?4.30:3.25,...beds.map(b=>Math.abs(b.z)+.84));
 // The near ground remains truly flat for the established movement/crop geometry.
 // A quiet sage palette, subtle broken-up patches and worn cream paths create visual depth.
-box('#749750',0,-.17,0,extent+.46,.16,depth+.38);box('#92b86b',0,-.028,0,extent+.40,.025,depth+.32);
-const rnd=i=>{const q=Math.sin(i*127.1+39.7)*43758.5453;return q-Math.floor(q)},grass=['#88af63','#9dc377','#95bc6e'];
-for(let i=0;i<22;i++){const x=(rnd(i*5)-.5)*(extent*1.90),z=(rnd(i*5+1)-.5)*(depth*1.90);tube(grass[i%3],x,.003+i%3*.001,z,.23+rnd(i*5+2)*.28,.003,.13+rnd(i*5+3)*.15,rnd(i*5+4)*TAU)}
+box('#6d904a',0,-.17,0,extent+.46,.16,depth+.38);box(walk?'#86b060':'#92b86b',0,-.028,0,extent+.40,.025,depth+.32);
+const rnd=i=>{const q=Math.sin(i*127.1+39.7)*43758.5453;return q-Math.floor(q)},grass=walk?['#7ca45a','#96bd70','#8eb768']:['#88af63','#9dc377','#95bc6e'];
+for(let i=0;i<22;i++){const x=(rnd(i*5)-.5)*(extent*1.90),z=(rnd(i*5+1)-.5)*(depth*1.90);tube(grass[i%3],x,.003+i%3*.001,z,(walk?.44:.23)+rnd(i*5+2)*(walk?.52:.28),.003,(walk?.23:.13)+rnd(i*5+3)*(walk?.33:.15),rnd(i*5+4)*TAU)}
 if(!walk)for(let i=0;i<7;i++)tube(i%2?'#c9b38e':'#e1d0aa',0,.027,-depth+.25+i*(depth*2-.5)/6,.19,.027,.15);
 // Warm cedar boundary. Back/side rails and capped pale posts frame, never block, the beds.
 const timber='#b98557',rail='#e5c398',cap='#d6ad78';
@@ -21,7 +21,7 @@ function fencePost(x,z,y=.28,h=.28){box(timber,x,y,z,.055,h,.055);box(cap,x,y+h+
 if(walk){
  // A low, continuous timber/stone edge at the actual playable boundary; the old
  // internal rail and gate fence are gone, leaving a wide uninterrupted meadow.
- for(const side of [-1,1]){box('#bca984',side*extent,.035,0,.045,.035,depth);box('#bca984',0,.035,side*depth,extent,.035,.045);for(let i=0;i<5;i++){const z=-depth+i*(depth*2/4);box('#d6c3a0',side*extent,.075,z,.073,.075,.073)}for(let i=1;i<4;i++)box('#d6c3a0',-extent+i*(extent*2/4),.075,side*depth,.073,.075,.073)}
+ for(const side of [-1,1]){box('#977c5b',side*(extent+.065),.018,0,.040,.018,depth+.045);box('#977c5b',0,.018,side*(depth+.065),extent+.045,.018,.040);box('#7ca45a',side*(extent-.17),.003,0,.10,.003,depth-.10);box('#7ca45a',0,.004,side*(depth-.17),extent-.10,.003,.10);box('#bca984',side*extent,.035,0,.045,.035,depth);box('#bca984',0,.035,side*depth,extent,.035,.045);for(let i=0;i<5;i++){const z=-depth+i*(depth*2/4);box('#d6c3a0',side*extent,.075,z,.073,.075,.073)}for(let i=1;i<4;i++)box('#d6c3a0',-extent+i*(extent*2/4),.075,side*depth,.073,.075,.073);for(let i=0;i<12;i++){const z=-depth+.31+i*(depth*2-.62)/11,x=-extent+.32+i*(extent*2-.64)/11,col=i%3?'#d6c3a0':'#e5c398';box(col,side*extent,.059,z,.052,.022,.27+rnd(i+210)*.046);box(col,x,.060,side*depth,.26+rnd(i+220)*.045,.022,.052)}}
 }else{for(const side of [-1,1]){for(let i=0;i<5;i++){const z=-depth+i*.43;fencePost(side*(extent+.10),z)}box(rail,side*(extent+.1),.32,-depth+.86,.035,.046,.90);box(timber,side*(extent+.1),.16,-depth+.86,.030,.032,.90)}for(let i=0;i<9;i++)fencePost(-extent+i*(extent*2/8),-depth);box(rail,0,.37,-depth,extent,.055,.045);box(cap,0,.18,-depth,extent,.045,.045)}
 function tree(x,z,far=false){const dark='#5f8f55',mid='#79a864',light='#94bb70';if(!far)tube('#80a45d',x+.15,.011,z+.12,.49,.005,.34);tube('#926c45',x,.37,z,.103,.37,.098);ball(dark,x,.91,z,.40,.45,.36);ball(mid,x-.17,1.08,z+.10,.29,.33,.29);ball(light,x+.17,1.14,z+.02,.25,.27,.27);if(!far)ball(mid,x+.08,.88,z+.23,.32,.27,.24)}
 tree(walk?-4.95:-extent-.07,walk?-4.45:-depth+.09);tree(walk?4.95:extent+.08,walk?-4.45:-depth+.12);
@@ -32,11 +32,20 @@ if(walk){
  // penetrate the ground rather than floating like individual boulders. All slopes are
  // beyond the navigable rectangle and behind the existing tree/cottage footprints.
  box('#85a963',0,-.20,0,11,.15,11);box('#91b873',0,-.035,0,11,.025,11);
- for(let i=0;i<12;i++){const a=i*TAU/12,x=Math.cos(a)*(7.6+(i%3)*.8),z=Math.sin(a)*(7.6+(i%2)*.8);ball(i%2?'#7eaa72':'#91b579',x,-.38,z,3.15,.92+(i%4)*.17,2.73,a)}
+ for(let i=0;i<3;i++){const a=(i+.3)*TAU/3,x=Math.cos(a)*11.5,z=Math.sin(a)*11.4;ball(i%2?'#769b83':'#86a88b',x,-.45,z,4.1,1.55+(i%3)*.13,3.25,a)}
+ for(let i=0;i<12;i++){const a=i*TAU/12,x=Math.cos(a)*(7.6+(i%3)*.8),z=Math.sin(a)*(7.6+(i%2)*.8);ball(i%2?'#719d66':'#85ad70',x,-.38,z,3.15,.92+(i%4)*.17,2.73,a)}
  // Warm dirt lanes gently blend into grass, with irregular flagstone texture.
  for(const z of [-1.19,1.19]){box('#c7b28c',0,.015,z,2.52,.018,.235);for(let i=0;i<13;i++){const x=-2.38+i*.39,zz=z+(rnd(i+31)-.5)*.10;tube(i%3===0?'#d7c29c':'#e2d0ac',x,.037,zz,.14+rnd(i+45)*.036,.012,.102+rnd(i+57)*.022,rnd(i+19)*.6);if(i%3===0)tube('#c7b28c',x,.012,z+(i%2?.225:-.225),.18,.012,.06)}}
  box('#c7b28c',0,.013,-1.87,.22,.014,.68);for(let i=0;i<5;i++)tube('#e2d0ac',0,.029,-1.36-i*.23,.125,.010,.095,rnd(i+121));for(const side of [-1,1]){box('#c7b28c',side*3.35,.011,0,.165,.013,1.36);for(let i=0;i<5;i++)tube('#d7c29c',side*3.35,.024,-1.02+i*.52,.106,.009,.15,rnd(i+129))}
  for(const x of [-.775,.775]){box('#c7b28c',x,.015,0,.16,.017,1.20);for(let i=0;i<6;i++)tube(i%2?'#e2d0ac':'#d7c29c',x+(rnd(i+80)-.5)*.045,.034,-1+i*.4,.092,.012,.12,rnd(i+90)*.7)}
+ // Join the existing lanes into an inviting route. All verge, path and paving
+ // meshes remain flat, and deliberately avoid the solid planter footprints.
+ box('#c7b28c',0,.013,1.70,.21,.014,.42);for(let i=0;i<3;i++)tube('#e2d0ac',0,.029,1.48+i*.24,.13,.010,.095,rnd(i+260));
+ tube('#c7b28c',0,.013,-2.42,.30,.012,.15);tube('#e2d0ac',0,.030,-2.42,.15,.012,.11);
+ for(const side of [-1,1])for(const z of [-1.19,1.19]){box('#c7b28c',side*2.93,.012,z,.42,.012,.20);for(let i=0;i<2;i++)tube('#d7c29c',side*(2.66+i*.37),.028,z+(i-.5)*.04,.125,.010,.102,rnd(i+265));tube('#c7b28c',side*3.35,.012,z,.22,.012,.20)}
+ // Low irregular grass clusters hug the outer walks instead of filling the meadow
+ // with tall harvest-like props.
+ for(const [i,[x,z]] of [[-3.9,-2.5],[-3.85,2.65],[3.85,-2.5],[3.95,2.7],[-2.0,3.55],[2.0,3.55],[-2.85,-3.56],[2.85,-3.56]].entries()){tube(grass[i%3],x,.010,z,.43,.003,.24,rnd(i+280));if(i%2===0)tube(grass[(i+1)%3],x+.26,.011,z-.14,.25,.003,.14,rnd(i+290))}
  for(let i=0;i<11;i++){const a=i*TAU/11,x=Math.cos(a)*(7.0+(i%2)*.7),z=Math.sin(a)*(7.0+(i%3)*.5);tree(x,z,true)}
  // Landscaped flower borders; deliberately decorative and outside the walkable plots.
  const blooms=['#f6e6ad','#e6a5ac','#c9b4df'];
@@ -66,13 +75,13 @@ if(walk){
 // The physical seed patch sits inside the meadow, surrounded by a larger
 // low wildflower clearing. Approach from the front at z=-2.45, or either side.
 const forageZ=-2.91,forageTarget={id:'seed-patch',x:0,z:forageZ,wx:.54,wz:.28,p:[0,.74,forageZ],label:'Find seeds'};
-tube('#81aa5f',0,.006,forageZ,1.03,.010,.57);tube('#a7c87a',0,.017,forageZ,.82,.006,.43);
+tube('#81aa5f',0,.006,forageZ,1.09,.010,.60);tube('#a7c87a',0,.017,forageZ,.88,.006,.47);if(walk){tube('#c7b28c',0,.026,forageZ+.38,.36,.010,.11);for(const side of [-1,1])tube('#d7c29c',side*.235,.034,forageZ+.38,.094,.009,.075)}
 for(const side of [-1,1])for(let i=0;i<3;i++){const xx=side*(.67+i*.105),zz=forageZ-.14+i*.10;box('#648b4e',xx,.09,zz,.010,.09,.010);ball(['#f6e6ad','#e6a5ac','#c9b4df'][i],xx,.18,zz,.071,.039,.060);ball('#e2b65b',xx,.209,zz,.024,.015,.025)}
 box('#b98557',0,.145,forageZ,.51,.11,.25);box('#e5c398',0,.265,forageZ,.54,.035,.28);box('#96724c',0,.305,forageZ,.435,.012,.19);
 for(const side of [-1,1])for(let i=0;i<3;i++){const x=side*(.22+i*.073),z=forageZ+(i%2?.085:-.075);box('#638b48',x,.38,z,.012,.08,.012);ball(['#f6e6ad','#e6a5ac','#c9b4df'][i],x,.46,z,.050,.034,.048);ball('#e2b65b',x,.486,z,.019,.015,.019)}
 box('#e4bf7a',-.07,.35,forageZ+.08,.105,.035,.085);box('#81a35c',-.07,.391,forageZ+.08,.072,.009,.058);tube('#b48a4f',.12,.354,forageZ+.08,.095,.04,.082);tube('#e5c398',.12,.40,forageZ+.08,.105,.011,.09);
 for(const [i,x] of [-.38,.36].entries()){const by=.89+i*.09,bz=forageZ-.055;ball('#a98245',x,by,bz,.017,.016,.060);for(const side of [-1,1])ball(i?'#e6a5ac':'#f6e6ad',x+side*.071,by+.016,bz,.070,.019,.063,side*.20)}
-box('#b98557',0,.23,forageZ+.27,.018,.20,.016);box('#e5c398',0,.43,forageZ+.28,.145,.055,.02);
+box('#b98557',0,.29,forageZ+.27,.018,.26,.016);box('#e5c398',0,.54,forageZ+.28,.194,.080,.020);box('#977c5b',0,.54,forageZ+.306,.018,.046,.008);for(const side of [-1,1]){ball('#f6e6ad',side*.063,.555,forageZ+.307,.052,.031,.008);ball('#e6a5ac',side*.055,.518,forageZ+.308,.043,.026,.008)}
 
 function wateringCan(x,z){const c='#7fb5b3';tube(c,x,.18,z,.17,.16,.15);tube('#c0d7c5',x,.35,z,.10,.035,.09);for(let i=0;i<8;i++){const a=PI*i/7;ball('#6c9796',x-.10+Math.cos(a)*.12,.22+Math.sin(a)*.16,z,.023,.023,.024)}for(let i=0;i<5;i++)box(c,x+.15+i*.05,.20+i*.028,z,.035,.028,.035);ball('#a2c7bf',x+.39,.34,z,.058,.042,.055)}
 const propX=walk?extent+.42:extent-.20,propZ=walk?depth+.48:depth-.22;wateringCan(walk?-extent-.60:-extent+.13,propZ);box('#a87c50',propX,.045,propZ,.24,.045,.23);for(let i=0;i<3;i++)box('#b68a59',propX-.12+i*.12,.18,propZ,.045,.14,.23);box('#c39760',propX,.33,propZ,.27,.035,.23);
@@ -93,7 +102,7 @@ for(const b of beds){const {index,x,z}=b,wx=walk?.78:b.wx,wz=walk?.59:b.wz,begin
   }
  }
  // Small carved sign and sandstone path lip. Selected planter border alone indicates selection.
- box('#ad7c47',x,.30,z+wz+.04,.018,.085,.018);box('#edd4a3',x,.37,z+wz+.035,.20,.065,.025);
+ box('#ad7c47',x,.30,z+wz+.04,.018,.085,.018);box('#edd4a3',x,.37,z+wz+.035,.20,.065,.025);for(let j=0;j<=index;j++)box('#977c5b',x+(j-index/2)*.070,.37,z+wz+.064,.019,.030,.006);
  if(walk){const sx=b.wx/wx,sz=b.wz/wz;for(let i=begin;i<pieces.length;i++){const m=pieces[i].model;for(const j of [0,4,8])m[j]*=sx;for(const j of [2,6,10])m[j]*=sz;m[12]=x+(m[12]-x)*sx;m[14]=z+(m[14]-z)*sz}}
  targets.push({...b,p:[x,.42,z+b.wz+.04],label:'Bed '+(index+1)+' · '+v.label,kind:v.kind,crop:v.crop||null,selected});
 }
@@ -153,7 +162,7 @@ function effectPieces(scene,effect,progress=.5){const bed=scene?.targets?.find(t
 }
 // Foraging visuals use the current saved action's elapsed phase, never infer reward.
 function foragePieces(scene,visual,reduced=false){const t=scene?.forageTarget;if(!t||!visual)return[];const p=[],progress=clamp(Number(visual.progress)||0,0,1),add=(mesh,c,x,y,z,sx,sy,sz,a=0)=>p.push({mesh,color:col(c),model:M.trs(t.x+x,y,t.z+z,sx,sy,sz,a)}),ball=(...a)=>add('sphere',...a),box=(...a)=>add('cube',...a),tube=(...a)=>add('cylinder',...a);
- if((visual.active||visual.idle)&&!reduced){const idle=!!visual.idle,u=idle?(Number(visual.phase)||0):progress;for(let i=0;i<(idle?4:3);i++){const q=u*TAU*(idle?.19:1.65)+i*TAU/(idle?4:3),x=Math.cos(q)*(.38+i*.045),z=Math.sin(q)*.25,y=.77+Math.sin(q*2)*.11+i*.055,flap=.032+.038*Math.abs(Math.sin(u*TAU*(idle?7:16)+i));ball('#936d4d',x,y,z,.012,.012,.044);for(const side of [-1,1])ball(i%2?'#e6a5ac':'#f6e6ad',x+side*.054,y+flap*.42,z,.061,flap,.056,side*.2)}
+ if((visual.active||visual.idle)&&!reduced){const idle=!!visual.idle,u=idle?(Number(visual.phase)||0):progress;for(let i=0;i<(idle?4:3);i++){const q=u*TAU*(idle?.19:1.65)+i*TAU/(idle?4:3),x=Math.cos(q)*(.38+i*.045),z=Math.sin(q)*.25,y=.77+Math.sin(q*2)*.11+i*.055,flap=.032+.038*Math.abs(Math.sin(u*TAU*(idle?7:16)+i));ball('#936d4d',x,y,z,.012,.012,.044);for(const side of [-1,1])ball(['#f6e6ad','#e6a5ac','#c9b4df','#e2b65b'][i%4],x+side*.054,y+flap*.42,z,.061,flap,.056,side*.2)}
  if(!idle)for(let i=0;i<5;i++){const q=(u*5+i*.2)%1,a=q*TAU+i*1.1;ball(i%2?'#f6e6ad':'#94bb70',Math.cos(a)*.27,.37+Math.sin(q*PI)*.20,Math.sin(a)*.15,.024,.018,.024,a)}
  }else if(visual.result){const u=reduced?1:clamp(Number(visual.resultProgress)||0,0,1),y=.39+.29*Math.sin(u*PI*.65);if(visual.result==='seed'){box('#e4bf7a',0,y,0,.13,.16,.044);box('#81a35c',0,y-.015,.05,.089,.07,.008);ball('#f6e6ad',0,y,.062,.035,.032,.008)}else if(visual.result==='dirt'){ball('#a7754c',0,y,0,.14,.087,.12);ball('#b98557',-.06,y+.03,.05,.071,.061,.062)}}
  return p}
@@ -169,7 +178,7 @@ function avatarPieces(walk,at=0,reduced=false){if(!walk?.pig)return[];const p=wa
  if(walk.destination&&Number.isFinite(walk.destination.x)&&Number.isFinite(walk.destination.z)){const dx=walk.destination.x/100,dz=walk.destination.z/100;if(Math.abs(dx)<=4.36&&Math.abs(dz)<=4.16&&!(Math.abs(walk.destination.x)<68&&Math.abs(walk.destination.z+291)<42)&&!plots.some(b=>Math.abs(walk.destination.x-b.x)<b.wx+14&&Math.abs(walk.destination.z-b.z)<b.wz+14)){add('cylinder','#f5e2a2',dx,.048,dz,.185,.009,.185);add('cylinder','#7dbba3',dx,.061,dz,.128,.008,.128);for(let i=0;i<12;i++){const a=i*TAU/12;add('sphere','#fff5d2',dx+Math.cos(a)*.18,.079,dz+Math.sin(a)*.18,.034,.017,.034)}}}return pieces}
 function mount({canvas,onPick=()=>{},onForagePick=()=>{},onForageTarget=()=>{},onGround=()=>{},onTargets=()=>{},onLost=()=>{},reduced=()=>false,canPick=()=>true,now=()=>Date.now(),schedule=(fn,ms)=>setTimeout(fn,ms),cancelSchedule=id=>clearTimeout(id)}){if(!M||!G)return null;const gl=canvas?.getContext?.('webgl',{alpha:false,antialias:true});if(!gl)return null;
  const vs='attribute vec3 aPos;attribute vec3 aNormal;uniform mat4 uVP;uniform mat4 uModel;varying vec3 vN;varying vec3 vP;void main(){vec4 p=uModel*vec4(aPos,1.);vP=p.xyz;vN=mat3(uModel)*aNormal;gl_Position=uVP*p;}';
- const fs='precision mediump float;uniform vec4 uColor;uniform vec3 uEye;uniform float uFog;varying vec3 vN;varying vec3 vP;void main(){vec3 n=normalize(vN);float sun=max(0.,dot(n,normalize(vec3(-.42,.9,.35))));float fill=max(0.,dot(n,normalize(vec3(.55,.5,-.2))));float grain=sin(vP.x*37.+vP.z*22.)*.008*step(.90,n.y)*step(vP.y,.08);vec3 warmth=mix(vec3(.94,.99,1.02),vec3(1.06,1.02,.94),sun);vec3 c=uColor.rgb*(.65+.34*sun+.10*fill+grain)*warmth;float mist=smoothstep(5.,13.,distance(vP,uEye))*uFog;gl_FragColor=vec4(mix(c,vec3(.72,.84,.81),mist*.72),1.);}';
+ const fs='precision mediump float;uniform vec4 uColor;uniform vec3 uEye;uniform float uFog;varying vec3 vN;varying vec3 vP;void main(){vec3 n=normalize(vN);float sun=max(0.,dot(n,normalize(vec3(-.42,.9,.35))));float fill=max(0.,dot(n,normalize(vec3(.55,.5,-.2))));float grain=sin(vP.x*13.+vP.z*9.)*.013*step(.90,n.y)*step(vP.y,.08);vec3 warmth=mix(vec3(.92,.98,1.04),vec3(1.07,1.025,.94),sun);vec3 c=uColor.rgb*(.62+.38*sun+.09*fill+grain)*warmth;float mist=smoothstep(6.,15.,distance(vP,uEye))*uFog;gl_FragColor=vec4(mix(c,vec3(.70,.82,.79),mist*.66),1.);}';
  function shader(type,src){const s=gl.createShader(type);gl.shaderSource(s,src);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(s));return s}
  let program;try{program=gl.createProgram();const a=shader(gl.VERTEX_SHADER,vs),b=shader(gl.FRAGMENT_SHADER,fs);gl.attachShader(program,a);gl.attachShader(program,b);gl.linkProgram(program);gl.deleteShader(a);gl.deleteShader(b);if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(program))}catch{return null}
  const aPos=gl.getAttribLocation(program,'aPos'),aNormal=gl.getAttribLocation(program,'aNormal'),uVP=gl.getUniformLocation(program,'uVP'),uColor=gl.getUniformLocation(program,'uColor'),uModel=gl.getUniformLocation(program,'uModel'),uEye=gl.getUniformLocation(program,'uEye'),uFog=gl.getUniformLocation(program,'uFog'),identity=M.trs(0,0,0,1,1,1),source={sphere:M.sphere(8,12),cube:M.cube(),cylinder:M.cylinder(12)};
