@@ -887,3 +887,6 @@ body.tracked-hand-ended #dashboard .coach-top #coachAction[data-confidence]{colo
 #pigHouseDialog .garden-in-world .garden-action-feedback{grid-area:feedback;overflow-wrap:anywhere}
 
 #pigHouseDialog .garden-market-jump[hidden]{display:none!important}#pigHouseDialog .garden-market-jump{grid-column:1/-1;min-height:44px;padding:3px 7px;font-size:12px;background:#f6e9c4;color:#614c2d;border:1px solid #bba574}#pigHouseDialog .garden-in-world .garden-market-jump{grid-area:market}
+
+/* v1.99.1: avoid a redundant disabled row in the floating shortage palette. The fallback retains it. */
+#pigHouseDialog .garden-in-world[data-no-seeds=true] .garden-action-tools{display:none}#pigHouseDialog .garden-field-viewport[data-palette-open=true]>.world-gesture-cue{opacity:0}#pigHouseDialog .garden-in-world{scrollbar-width:thin}
