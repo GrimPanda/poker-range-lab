@@ -1174,3 +1174,9 @@ body.tracked-hand-ended #dashboard .coach-top #coachAction[data-confidence]{colo
 #pigHouseDialog .room3d-activity-text{margin:3px 0 0;color:#403324;font-size:13px;line-height:1.35;overflow-wrap:anywhere}
 #pigHouseDialog .room3d-activity [hidden]{display:none!important}
 @media(max-width:380px){#pigHouseDialog .room3d-activity-latest{grid-template-columns:minmax(0,1fr);gap:1px}#pigHouseDialog .room3d-activity-newest-time{font-size:10px}}
+/* Keep the physical tool visible without moving the invisible touch target.
+   Restore the label at once when navigating by focus or dragging a tool. */
+#pigHouseDialog .garden-field-label[data-effect-clear=true]:not(:focus-visible):not(.garden-tool-drop-hot) .garden-field-label-title,
+#pigHouseDialog .garden-field-label[data-effect-clear=true]:not(:focus-visible):not(.garden-tool-drop-hot) .garden-field-label-state{opacity:0}
+#pigHouseDialog .garden-tool-dragging .garden-field-label[data-effect-clear=true] .garden-field-label-title,
+#pigHouseDialog .garden-tool-dragging .garden-field-label[data-effect-clear=true] .garden-field-label-state{opacity:1}
