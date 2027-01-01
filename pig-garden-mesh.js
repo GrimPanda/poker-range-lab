@@ -118,10 +118,11 @@ function smoothOutdoorCamera(previous,next,dt=33,gesture=false){if(!previous||pr
 function projectTargets(scene,cam,w,h){const vp=M.mul(M.perspective(cam.fov,w/h,cam.near,cam.far||50),M.view(cam.eye,cam.center));return scene.targets.map(t=>{const p=M.project(vp,t.p,w,h),corners=[[-1,-1],[-1,1],[1,-1],[1,1]].flatMap(([dx,dz])=>[.12,.45].map(y=>M.project(vp,[t.x+dx*(t.wx+.06),y,t.z+dz*(t.wz+.065)],w,h))).filter(Boolean),xx=corners.map(c=>c.x),yy=corners.map(c=>c.y);return p&&corners.length&&(cam.mode!=='walk'||p.x>=0&&p.x<=w&&p.y>=0&&p.y<=h)?{...t,x:p.x,y:p.y,radius:cam.mode==='walk'?Math.min(33,Math.max(21,(Math.max(...xx)-Math.min(...xx))/2)):Math.max(21,(Math.max(...xx)-Math.min(...xx))/2),depth:p.depth,bounds:{left:Math.min(...xx),right:Math.max(...xx),top:Math.min(...yy),bottom:Math.max(...yy)}}:null}).filter(Boolean)}
 // Ephemeral miniature tools, anchored to the selected canonical bed. Time is
 // normalized by action duration, not the game clock, and never changes garden state.
-const FX_DURATION=Object.freeze({prep:3600,plant:850,water:3200,tend:1350,harvest:940}),seenFxObjects=new WeakSet();
+const FX_DURATION=Object.freeze({prep:3600,plant:850,water:3200,tend:1350,harvest:2850}),seenFxObjects=new WeakSet();
 function effectDuration(kind){return Object.prototype.hasOwnProperty.call(FX_DURATION,kind)?FX_DURATION[kind]:0}
 function tendMilestone(effect){const a=effect?.growthBefore,b=effect?.growthAfter;if(effect?.kind!=='tend'||!Number.isInteger(a)||!Number.isInteger(b)||a<0||b>100||b<=a||b-a>2)return 0;return [25,50,75,100].find(n=>a<n&&b>=n)||0}
 function coalesceTend(active,incoming,at){return !!active&&active.effect.kind==='tend'&&incoming.kind==='tend'&&active.effect.index===incoming.index&&active.effect.crop===incoming.crop&&!tendMilestone(incoming)&&at>=active.started&&at-active.started<effectDuration('tend')}
+function harvestYield(effect){const count=G.plants[effect?.crop]?.yield;return effect?.kind==='harvest'&&Number.isSafeInteger(effect.delta)&&effect.delta===count?Math.min(2,count):0}
 function effectPieces(scene,effect,progress=.5){const bed=scene?.targets?.find(t=>t.index===effect?.index);if(!bed||!effectDuration(effect.kind)||!Number.isFinite(progress)||progress<0||progress>=1)return[];const {x,z,wx}=bed,p=[],k=Math.min(1,wx/.68),u=clamp(progress,0,1),ease=t=>{t=clamp(t,0,1);return t*t*(3-2*t)},enter=ease(u/.19),leave=ease((u-.78)/.22),lift=(1-enter+leave)*.18;
  function add(mesh,c,dx,y,dz,sx,sy,sz,a=0,roll=0){const m=M.trs(x+dx*k,y,z+dz*k,sx*k,sy*k,sz*k,a);if(roll){const c=Math.cos(roll),s=Math.sin(roll);for(const i of [0,4,8]){const q=m[i],r=m[i+1];m[i]=q*c-r*s;m[i+1]=q*s+r*c}}p.push({mesh,color:col(c),model:m})}
  const box=(...a)=>add('cube',...a),ball=(...a)=>add('sphere',...a),tube=(...a)=>add('cylinder',...a);
@@ -166,12 +167,30 @@ function effectPieces(scene,effect,progress=.5){const bed=scene?.targets?.find(t
   if(milestone&&u>.19&&u<.96){const burst=ease((u-.19)/.54),ring=.18+.35*burst,rise=.16+.32*Math.sin(u*PI),gold=milestone===100?'#ffdf78':'#f0d8a1';for(let i=0;i<6;i++){const a=i*TAU/6+u*.45,dx=Math.cos(a)*ring,dz=Math.sin(a)*ring*.70;ball(i%2?'#99c973':gold,dx,.30+rise+(i%2)*.055,dz,.041,.018,.027,a);box(gold,dx,.39+rise,dz,.009,.025,.009);if(milestone===100)box('#fff0a4',dx,.39+rise,dz,.025,.009,.009)}}
 
  }else{
-  const collect=ease((u-.16)/.40),rise=.29*ease((u-.54)/.40),cx=-.16+.20*collect,cy=.33+rise+lift,t=tool(cx,cy,0,.11*Math.sin(collect*PI));
-  t.part('cylinder','#b48a4f',0,0,0,.26,.105,.19);t.part('cylinder','#e4bd80',0,.112,0,.275,.025,.20);t.part('cylinder','#795437',0,.138,0,.225,.008,.155);
-  for(let i=0;i<7;i++){const a=i*PI/6;t.part('sphere','#c99d5a',Math.cos(a)*.255,.15+Math.sin(a)*.27,0,.027,.027,.027)}
-  // One representative crop emblem, not a promise about harvest quantity.
-  if(u>.23){const crop=effect.crop,cy=.16+.08*collect;if(crop==='carrot'){t.part('sphere','#ed9853',0,cy,0,.064,.115,.061);t.part('sphere','#74a452',-.025,cy+.12,0,.058,.043,.054)}else if(crop==='clover'){for(let i=0;i<3;i++){const a=i*TAU/3;t.part('sphere','#8fba62',Math.cos(a)*.070,cy,Math.sin(a)*.070,.066,.027,.058)}}else if(crop==='daisy'){for(let i=0;i<5;i++){const a=i*TAU/5;t.part('sphere','#fff4d7',Math.cos(a)*.070,cy,Math.sin(a)*.070,.044,.024,.042)}t.part('sphere','#edbd55',0,cy+.023,0,.038,.021,.038)}}
-  if(u>.30&&u<.87)for(let i=0;i<3;i++){const a=i*TAU/3;ball('#f7d284',Math.cos(a)*.33,.42+rise+i*.055,Math.sin(a)*.24,.021,.035,.021)}
+  // The emptied garden bed is canonical immediately. These two crop tokens
+  // merely show the already-saved harvest moving into a woven basket.
+  const count=harvestYield(effect),approach=ease(u/.19),exit=ease((u-.76)/.24),settle=Math.sin(clamp((u-.64)/.18,0,1)*PI)*.035,bx=.68-.32*approach+.22*exit,by=.42-.09*approach+.27*exit-settle,bz=.18+.09*exit,t=tool(bx,by,bz,.10*(1-approach)-.12*exit);
+  t.part('cylinder','#b48a4f',0,0,0,.25,.095,.18);t.part('cylinder','#e4bd80',0,.105,0,.275,.026,.20);t.part('cylinder','#795437',0,.132,0,.22,.008,.15);
+  t.part('cylinder','#d5a566',0,-.05,0,.247,.016,.181);t.part('cylinder','#d9ae72',0,.027,0,.252,.014,.182);
+  for(let i=0;i<7;i++){const a=i*PI/6;t.part('sphere','#c99d5a',Math.cos(a)*.255,.15+Math.sin(a)*.26,0,.026,.027,.027)}
+  function produce(cx,cy,cz,angle){const f=tool(cx,cy,cz,angle),crop=effect.crop;
+   if(crop==='carrot'){
+    f.part('sphere','#e58d47',0,-.025,0,.066,.108,.060);f.part('sphere','#f2aa5e',0,.015,0,.059,.064,.052);
+    f.part('sphere','#84b65e',-.032,.105,0,.031,.081,.027,.40);f.part('sphere','#6b9a4b',.033,.108,0,.029,.082,.026,-.38)
+   }else if(crop==='clover'){
+    f.part('cylinder','#5c9147',0,-.016,0,.014,.067,.013);for(let j=0;j<3;j++){const a=j*TAU/3;f.part('sphere',j%2?'#83b660':'#9ec976',Math.cos(a)*.053,.056,Math.sin(a)*.052,.057,.027,.050)}
+   }else if(crop==='daisy'){
+    f.part('cylinder','#6b9c50',0,-.047,0,.012,.086,.012);f.part('sphere','#89b15f',-.040,-.008,0,.039,.018,.023);
+    for(let j=0;j<5;j++){const a=j*TAU/5;f.part('sphere','#fff1d0',Math.cos(a)*.050,.055,Math.sin(a)*.050,.039,.022,.036)}f.part('sphere','#ebbd52',0,.064,0,.034,.025,.034)
+   }
+  }
+  for(let i=0;i<count;i++){
+   const start=.19+i*.24,end=start+.235,travel=ease((u-start)/(end-start)),anticipate=ease((u-start+.070)/.070)*(1-travel),fromX=-.43+i*.38,fromZ=i===0?-.16:.03,fromY=.32,at=t.point((i===0?-.09:.09),.235,(i===0?-.025:.025));
+   const cx=fromX+(at[0]-fromX)*travel+.015*Math.sin(u*TAU*9)*anticipate,cy=fromY+(at[1]-fromY)*travel+.36*Math.sin(travel*PI),cz=fromZ+(at[2]-fromZ)*travel;
+   produce(cx,cy,cz,(1-travel)*.10*Math.sin(u*TAU*6)+Math.sin(travel*PI)*(i===0?-.34:.32));
+  }
+  if(count&&u>.65&&u<.97){const q=ease((u-.65)/.32);for(let i=0;i<4;i++){const a=i*TAU/4+.3,dx=bx+Math.cos(a)*(.16+.22*q),dz=bz+Math.sin(a)*(.11+.13*q);ball(i%2?'#a5c675':'#f4da92',dx,.44+.26*Math.sin(q*PI)+.12*exit,dz,.022,.025,.019)}}
+
  }
  return p
 }
@@ -213,5 +232,5 @@ function mount({canvas,onPick=()=>{},onForagePick=()=>{},onForageTarget=()=>{},o
  function destroy(){alive=false;clearFx();clear();for(const b of Object.values(dynamic)){gl.deleteBuffer(b.vb);gl.deleteBuffer(b.ib)}dynamic={};doc?.removeEventListener?.('pointerup',outside,true);doc?.removeEventListener?.('pointercancel',outside,true);gl.deleteProgram(program);for(const [t,fn] of [['pointerdown',down],['pointerup',up],['pointercancel',cancel],['webglcontextlost',lost]])canvas.removeEventListener(t,fn);onTargets([]);onForageTarget(null)}
  return{render,needsFrame:()=>alive&&!reduced()&&lastCam?.mode==='walk'&&(((visibleForage||idleAvatar)&&canvas.isConnected!==false&&!canvas.hidden&&!canvas.ownerDocument?.hidden&&now()-lastDraw>=125)||(targetCam&&Math.max(...['eye','center'].map(k=>Math.hypot(...targetCam[k].map((v,i)=>v-lastCam[k][i]))))>.006)),resize:()=>last?render(...last):false,destroy,targets:()=>hit.slice(),pick}
 }
-return{mount,layout,plotState,build,camera,projectTargets,effectPieces,effectDuration,tendMilestone,coalesceTend,bounds,plots,avatarPieces,rayBed,rayGround,rayForage,projectForage,foragePieces,smoothOutdoorCamera,gardenBoom};
+return{mount,layout,plotState,build,camera,projectTargets,effectPieces,effectDuration,harvestYield,tendMilestone,coalesceTend,bounds,plots,avatarPieces,rayBed,rayGround,rayForage,projectForage,foragePieces,smoothOutdoorCamera,gardenBoom};
 });
