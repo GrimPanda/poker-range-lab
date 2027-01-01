@@ -1109,3 +1109,40 @@ body.tracked-hand-ended #dashboard .coach-top #coachAction[data-confidence]{colo
  @keyframes bp-assembly-glow{0%{transform:scale(.78) translateY(8px);filter:brightness(.8);opacity:.3}18%{transform:scale(1.06);filter:brightness(1.28);opacity:1}48%{transform:scale(1) translateY(-4px);filter:brightness(1.06)}100%{transform:none;filter:none;opacity:1}}
  @keyframes bp-assembly-burst{0%,8%{opacity:0;transform:rotate(calc(var(--burst-i) * 45deg)) translateY(0) scale(.25)}22%{opacity:1;transform:rotate(calc(var(--burst-i) * 45deg)) translateY(-46px) scale(1.1)}75%{opacity:.8;transform:rotate(calc(var(--burst-i) * 45deg)) translateY(-80px) scale(.7)}100%{opacity:0;transform:rotate(calc(var(--burst-i) * 45deg)) translateY(-110px) scale(.2)}}
 }
+/* Short-screen cottage usability; world camera and gameplay rules are untouched. */
+#pigHouseDialog .pig-house-close{min-width:44px;min-height:44px;flex-basis:44px}
+#pigHouseDialog .room3d-map-head .room3d-button{min-width:44px;min-height:44px}
+/* The garden settings is inside an overflow-hidden scene, not the document flow. */
+#pigHouseDialog .garden-walk-settings-panel{max-height:calc(100% - 61px);overflow:auto;overscroll-behavior:contain;touch-action:pan-y;box-sizing:border-box;scroll-padding-block:4px}
+/* Preserve access to Close while a tall in-world station scrolls. */
+#pigHouseDialog .room3d-stage :is(.room3d-material-panel,.room3d-training-panel,.room3d-expedition-panel,.room3d-family-panel,.room3d-resident-card){scroll-padding-top:52px;scroll-padding-bottom:6px;scrollbar-width:thin}
+#pigHouseDialog .room3d-stage .room3d-training-panel{touch-action:pan-y}
+#pigHouseDialog .room3d-stage :is(.room3d-material-head,.room3d-training-head,.room3d-expedition-head,.room3d-family-head,.room3d-resident-head){position:sticky;top:0;z-index:2;background:#fff3dd;box-shadow:0 3px 5px #72543715;border-radius:6px}
+#pigHouseDialog .garden-forage-panel.garden-forage-in-world .garden-forage-header{position:sticky;top:0;z-index:2;background:#f7f4d8;border-radius:6px}
+#pigHouseDialog .garden-forage-panel.garden-forage-in-world{scroll-padding-top:52px}
+@media(max-width:660px){
+ #pigHouseDialog .pig-house-shell:not([data-tab=explore]):not([data-tab=garden]){padding-top:max(10px,env(safe-area-inset-top));padding-right:max(9px,env(safe-area-inset-right));padding-bottom:max(12px,env(safe-area-inset-bottom));padding-left:max(9px,env(safe-area-inset-left))}
+}
+/* Landscape phones miss portrait-only max-width:660px queries. Compact the chrome
+   and make the active scene fit the short viewport instead of forcing 430px. */
+@media(orientation:landscape) and (max-height:500px) and (max-width:1000px){
+ #pigHouseDialog:not(.room3d-expanded-dialog){width:100%;max-width:100%;max-height:100dvh;margin:0;border:0;border-radius:0;box-shadow:none}
+ #pigHouseDialog .pig-house-shell{padding:max(4px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left))}
+ #pigHouseDialog .pig-house-shell:is([data-tab=explore],[data-tab=garden]) .pig-house-header{padding:0 0 2px;align-items:center}
+ #pigHouseDialog .pig-house-shell:is([data-tab=explore],[data-tab=garden]) .pig-house-header h2{font-size:18px;margin:0}
+ #pigHouseDialog .pig-house-shell:is([data-tab=explore],[data-tab=garden]) :is(.pig-house-eyebrow,.pig-house-header small){display:none}
+ #pigHouseDialog .pig-house-shell:is([data-tab=explore],[data-tab=garden]) .pig-house-tabs{display:flex;justify-content:flex-start;gap:4px;margin:0 0 4px;overflow-x:auto;overscroll-behavior-x:contain}
+ #pigHouseDialog .pig-house-shell:is([data-tab=explore],[data-tab=garden]) .pig-house-tabs button{flex:0 0 auto;white-space:nowrap;min-height:44px;padding:4px 9px}
+ #pigHouseDialog .pig-house-shell:is([data-tab=explore],[data-tab=garden]) .pig-world-banner{margin-bottom:3px;padding:3px 5px}
+ #pigHouseDialog .room3d-view{gap:4px}
+ #pigHouseDialog .room3d-head{padding:2px 4px}
+ #pigHouseDialog .garden-field{padding:2px;gap:3px}
+ #pigHouseDialog .garden-field .garden-field-title{display:none}
+ #pigHouseDialog .garden-field .garden-field-activity{display:block;flex:0 1 150px;min-width:90px;max-width:155px;min-height:44px}
+ #pigGardenPanel[data-activity=grow]>.garden-tabs{display:none}
+ #pigHouseDialog .garden-field .garden-field-viewport,#pigHouseDialog .garden-field .garden-field-viewport.garden-walk-mode,#pigHouseDialog .room3d-view .room3d-stage,#pigHouseDialog .room3d-walk-mode .room3d-stage,#pigHouseDialog.room3d-expanded .room3d-walk-mode .room3d-stage,#pigHouseDialog:fullscreen .room3d-walk-mode .room3d-stage,#pigHouseDialog .room3d-stage.room3d-blueprint-open{height:clamp(210px,calc(100dvh - 118px),390px);min-height:210px}
+ #pigHouseDialog .bp-overlay.bp-in-room{padding:5px}
+ #pigHouseDialog .bp-in-room .bp-card{width:min(100%,340px);max-height:100%;overflow:auto;scroll-padding-top:52px}
+ #pigHouseDialog .bp-in-room .bp-header{padding:3px 7px}
+ #pigHouseDialog .room3d-map-sheet{max-height:calc(100dvh - 114px)}
+}
