@@ -1154,3 +1154,6 @@ body.tracked-hand-ended #dashboard .coach-top #coachAction[data-confidence]{colo
 #pigHouseDialog .room3d-transfer-rooms .room3d-button,#pigHouseDialog .room3d-transfer-buttons .room3d-button{font-size:12px;line-height:1.2;min-height:44px;white-space:normal;padding:5px}
 #pigHouseDialog .room3d-transfer-rooms .room3d-button[aria-pressed="true"],#pigHouseDialog .room3d-transfer-buttons .room3d-button:first-child:not(:disabled){background:#dce9ca;border-color:#759262;color:#30482a;font-weight:800}
 #pigHouseDialog .room3d-transfer-rooms .room3d-button:disabled,#pigHouseDialog .room3d-transfer-buttons .room3d-button:disabled{color:#796d60;background:#e9e1d4;border-color:#bfb29f}
+
+/* Eligibility explanations stay legible even when the room is unavailable. */
+#pigHouseDialog .room3d-transfer-rooms .room3d-button:disabled{opacity:1;color:#574835;background:#e9e1d4;border-color:#bfb29f}
