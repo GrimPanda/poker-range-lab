@@ -120,7 +120,8 @@ function mount({doc,tracker,act,picture,returnHome}){
  $('gardenGiftCrop').addEventListener('change',()=>{$('gardenGiftButton').disabled=!$('gardenGiftCrop').value||!tracker.read().world.garden.inventory[$('gardenGiftCrop').value]});
  $('gardenGiftFriend').addEventListener('change',()=>{$('gardenGiftButton').disabled=!$('gardenGiftCrop').value||!$('gardenGiftFriend').value});
  $('gardenGiftButton').onclick=()=>run({type:'garden-gift',resident:$('gardenGiftFriend').value,crop:$('gardenGiftCrop').value});
- function leave(){activeGarden=false;autoWalkPending=true;releaseMesh();effect=null}return {render,enter,leave,selectPlot:choosePlot};
+ function openGuide(index,desired){if(!activeGarden)return;if(G.plants[desired])crop=desired;if(tab!=='grow')setTab('grow');if(Number.isInteger(index))choosePlot(index);else renderGrow(tracker.read())}
+ function leave(){activeGarden=false;autoWalkPending=true;releaseMesh();effect=null}return {render,enter,leave,selectPlot:choosePlot,openGuide};
 }
 return{mount,palettePosition};
 });
