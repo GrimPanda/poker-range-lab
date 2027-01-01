@@ -1157,3 +1157,20 @@ body.tracked-hand-ended #dashboard .coach-top #coachAction[data-confidence]{colo
 
 /* Eligibility explanations stay legible even when the room is unavailable. */
 #pigHouseDialog .room3d-transfer-rooms .room3d-button:disabled{opacity:1;color:#574835;background:#e9e1d4;border-color:#bfb29f}
+/* Single read-only activity disclosure, outside the interactive 3D canvas. */
+#pigHouseDialog .room3d-activity{min-width:0;border:1px solid #ceaf82;border-radius:10px;background:#fff5db;color:#514132;padding:0 7px}
+#pigHouseDialog .room3d-activity-summary{min-height:44px;padding:5px 2px;cursor:pointer;line-height:1.25;overflow-wrap:anywhere;color:#405336}
+#pigHouseDialog .room3d-activity-summary:focus-visible,#pigHouseDialog .room3d-work-diary:focus-visible{outline:3px solid #728c52;outline-offset:1px;border-radius:5px}
+#pigHouseDialog .room3d-activity-label{font-size:12px;font-weight:800;margin-left:3px}
+#pigHouseDialog .room3d-activity-latest{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px;align-items:baseline;margin:3px 0 0 13px;color:#604a36;font-size:12px;line-height:1.25}
+#pigHouseDialog .room3d-activity-newest{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#pigHouseDialog .room3d-activity-newest-time{font-size:10px;color:#69533c;white-space:nowrap}
+#pigHouseDialog .room3d-activity[open] .room3d-activity-latest{display:none}
+#pigHouseDialog .room3d-activity-description,#pigHouseDialog .room3d-activity-empty{color:#60503c;font-size:12px;line-height:1.35;margin:0 0 6px}
+#pigHouseDialog .room3d-activity .room3d-work-diary{position:relative;list-style:none;margin:0 0 7px;padding:0;max-height:min(240px,40dvh);overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scroll-padding-block:5px}
+#pigHouseDialog .room3d-activity-row{padding:6px 2px;border-top:1px solid #dfcaa9}
+#pigHouseDialog .room3d-activity-row-head{display:flex;flex-wrap:wrap;justify-content:space-between;gap:3px;color:#5d6645;font-size:11px;font-weight:750}
+#pigHouseDialog .room3d-activity-time{color:#69533c;font-size:11px;font-weight:600}
+#pigHouseDialog .room3d-activity-text{margin:3px 0 0;color:#403324;font-size:13px;line-height:1.35;overflow-wrap:anywhere}
+#pigHouseDialog .room3d-activity [hidden]{display:none!important}
+@media(max-width:380px){#pigHouseDialog .room3d-activity-latest{grid-template-columns:minmax(0,1fr);gap:1px}#pigHouseDialog .room3d-activity-newest-time{font-size:10px}}
