@@ -1146,3 +1146,11 @@ body.tracked-hand-ended #dashboard .coach-top #coachAction[data-confidence]{colo
  #pigHouseDialog .bp-in-room .bp-header{padding:3px 7px}
  #pigHouseDialog .room3d-map-sheet{max-height:calc(100dvh - 114px)}
 }
+/* Compact explicit room transfer inside the existing friend card. */
+#pigHouseDialog .room3d-transfer-panel{display:grid;gap:6px;border-top:1px solid #c8bba6;padding-top:6px}
+#pigHouseDialog .room3d-transfer-panel[hidden]{display:none!important}
+#pigHouseDialog .room3d-transfer-hint{font-size:12px;line-height:1.3;margin:0;color:#574835;font-weight:650}
+#pigHouseDialog .room3d-transfer-rooms,#pigHouseDialog .room3d-transfer-buttons{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+#pigHouseDialog .room3d-transfer-rooms .room3d-button,#pigHouseDialog .room3d-transfer-buttons .room3d-button{font-size:12px;line-height:1.2;min-height:44px;white-space:normal;padding:5px}
+#pigHouseDialog .room3d-transfer-rooms .room3d-button[aria-pressed="true"],#pigHouseDialog .room3d-transfer-buttons .room3d-button:first-child:not(:disabled){background:#dce9ca;border-color:#759262;color:#30482a;font-weight:800}
+#pigHouseDialog .room3d-transfer-rooms .room3d-button:disabled,#pigHouseDialog .room3d-transfer-buttons .room3d-button:disabled{color:#796d60;background:#e9e1d4;border-color:#bfb29f}
