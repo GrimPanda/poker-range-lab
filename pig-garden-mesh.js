@@ -118,8 +118,10 @@ function smoothOutdoorCamera(previous,next,dt=33,gesture=false){if(!previous||pr
 function projectTargets(scene,cam,w,h){const vp=M.mul(M.perspective(cam.fov,w/h,cam.near,cam.far||50),M.view(cam.eye,cam.center));return scene.targets.map(t=>{const p=M.project(vp,t.p,w,h),corners=[[-1,-1],[-1,1],[1,-1],[1,1]].flatMap(([dx,dz])=>[.12,.45].map(y=>M.project(vp,[t.x+dx*(t.wx+.06),y,t.z+dz*(t.wz+.065)],w,h))).filter(Boolean),xx=corners.map(c=>c.x),yy=corners.map(c=>c.y);return p&&corners.length&&(cam.mode!=='walk'||p.x>=0&&p.x<=w&&p.y>=0&&p.y<=h)?{...t,x:p.x,y:p.y,radius:cam.mode==='walk'?Math.min(33,Math.max(21,(Math.max(...xx)-Math.min(...xx))/2)):Math.max(21,(Math.max(...xx)-Math.min(...xx))/2),depth:p.depth,bounds:{left:Math.min(...xx),right:Math.max(...xx),top:Math.min(...yy),bottom:Math.max(...yy)}}:null}).filter(Boolean)}
 // Ephemeral miniature tools, anchored to the selected canonical bed. Time is
 // normalized by action duration, not the game clock, and never changes garden state.
-const FX_DURATION=Object.freeze({prep:3600,plant:850,water:3200,tend:600,harvest:940}),seenFxObjects=new WeakSet();
+const FX_DURATION=Object.freeze({prep:3600,plant:850,water:3200,tend:1350,harvest:940}),seenFxObjects=new WeakSet();
 function effectDuration(kind){return Object.prototype.hasOwnProperty.call(FX_DURATION,kind)?FX_DURATION[kind]:0}
+function tendMilestone(effect){const a=effect?.growthBefore,b=effect?.growthAfter;if(effect?.kind!=='tend'||!Number.isInteger(a)||!Number.isInteger(b)||a<0||b>100||b<=a||b-a>2)return 0;return [25,50,75,100].find(n=>a<n&&b>=n)||0}
+function coalesceTend(active,incoming,at){return !!active&&active.effect.kind==='tend'&&incoming.kind==='tend'&&active.effect.index===incoming.index&&active.effect.crop===incoming.crop&&!tendMilestone(incoming)&&at>=active.started&&at-active.started<effectDuration('tend')}
 function effectPieces(scene,effect,progress=.5){const bed=scene?.targets?.find(t=>t.index===effect?.index);if(!bed||!effectDuration(effect.kind)||!Number.isFinite(progress)||progress<0||progress>=1)return[];const {x,z,wx}=bed,p=[],k=Math.min(1,wx/.68),u=clamp(progress,0,1),ease=t=>{t=clamp(t,0,1);return t*t*(3-2*t)},enter=ease(u/.19),leave=ease((u-.78)/.22),lift=(1-enter+leave)*.18;
  function add(mesh,c,dx,y,dz,sx,sy,sz,a=0,roll=0){const m=M.trs(x+dx*k,y,z+dz*k,sx*k,sy*k,sz*k,a);if(roll){const c=Math.cos(roll),s=Math.sin(roll);for(const i of [0,4,8]){const q=m[i],r=m[i+1];m[i]=q*c-r*s;m[i+1]=q*s+r*c}}p.push({mesh,color:col(c),model:m})}
  const box=(...a)=>add('cube',...a),ball=(...a)=>add('sphere',...a),tube=(...a)=>add('cylinder',...a);
@@ -152,7 +154,17 @@ function effectPieces(scene,effect,progress=.5){const bed=scene?.targets?.find(t
    // Tiny impact droplets are visible only during the sustained, successful pour.
    if(u>.34&&u<.77)for(let i=0;i<3;i++){const s=(u*7.8+i*.31)%1;ball('#bce3eb',aim+(i-1)*.11,.280+.06*Math.sin(s*PI),(i%2?.12:-.12)+(s-.5)*.085,.023*(1-.35*s),.013,.023)}}
  }else if(effect.kind==='tend'){
-  const r=.23+.18*ease(u),rise=.12*Math.sin(u*PI);for(let i=0;i<6;i++){const a=i*TAU/6+.28*u,dx=Math.cos(a)*r,dz=Math.sin(a)*r*.80;ball(i%2?'#b7dc87':'#81b65b',dx,.32+rise+(i%2)*.04,dz,.065,.014,.032,a);box('#fff0ab',dx,.42+rise+(i%3)*.04,dz,.009,.032,.009);box('#fff0ab',dx,.42+rise+(i%3)*.04,dz,.032,.009,.009)}
+  // A real three-tined hand cultivator sweeps two short lanes beside the plants.
+  // Every confirmed receipt remains cosmetic; crop height comes only from saved growth.
+  const q=clamp((u-.09)/.79,0,.999999)*2,row=Math.floor(q),phase=q-row,contact=ease(phase/.20)*(1-ease((phase-.67)/.28)),pull=ease((phase-.20)/.47),reset=ease((phase-.68)/.32),hx=.31-.62*pull+.62*reset,hy=.47-.13*contact+.19*(1-ease(u/.12))+.20*ease((u-.88)/.12),lane=(row===0?-.34:.34),roll=.26-.74*pull+.74*reset,t=tool(hx,hy,lane,roll);
+  t.part('cylinder','#af7b49',.11,.27,0,.029,.26,.029,-.27);
+  t.part('cylinder','#d7aa70',.15,.45,0,.047,.087,.043,-.27);
+  t.part('cube','#899895',-.035,-.01,0,.098,.023,.135);
+  for(let j=-1;j<=1;j++){t.part('cube','#a6b2ad',-.105,-.052,j*.105,.025,.075,.018,-.25);t.part('cube','#788885',-.128,-.111,j*.105,.035,.026,.018,-.55)}
+  if(contact>.22&&u<.88)for(let i=0;i<4;i++){const f=(phase*2.2+i*.23)%1,dx=hx-.12+(i%2?.10:-.10)*f;ball(i%2?'#d9c694':'#a2b976',dx,.29+.085*Math.sin(f*PI),lane+(i-1.5)*.07,.025,.018,.023)}
+  const milestone=tendMilestone(effect);
+  if(milestone&&u>.19&&u<.96){const burst=ease((u-.19)/.54),ring=.18+.35*burst,rise=.16+.32*Math.sin(u*PI),gold=milestone===100?'#ffdf78':'#f0d8a1';for(let i=0;i<6;i++){const a=i*TAU/6+u*.45,dx=Math.cos(a)*ring,dz=Math.sin(a)*ring*.70;ball(i%2?'#99c973':gold,dx,.30+rise+(i%2)*.055,dz,.041,.018,.027,a);box(gold,dx,.39+rise,dz,.009,.025,.009);if(milestone===100)box('#fff0a4',dx,.39+rise,dz,.025,.009,.009)}}
+
  }else{
   const collect=ease((u-.16)/.40),rise=.29*ease((u-.54)/.40),cx=-.16+.20*collect,cy=.33+rise+lift,t=tool(cx,cy,0,.11*Math.sin(collect*PI));
   t.part('cylinder','#b48a4f',0,0,0,.26,.105,.19);t.part('cylinder','#e4bd80',0,.112,0,.275,.025,.20);t.part('cylinder','#795437',0,.138,0,.225,.008,.155);
@@ -188,7 +200,7 @@ function mount({canvas,onPick=()=>{},onForagePick=()=>{},onForageTarget=()=>{},o
  let buffers=[],fxTimer=null,fxActive=null,seenEffect=0,scene=null,key='',last=null,lastDraw=0,alive=true,hit=[],press=null,viewNow=null,dynamic={},lastCam=null,lastCameraTime=0,lastCameraKey='',targetCam=null,visibleForage=false;
  function clearFx(){if(fxTimer!==null){cancelSchedule(fxTimer);fxTimer=null}fxActive=null}
  function scheduleFx(){if(!fxActive||fxTimer!==null||!alive)return;fxTimer=schedule(()=>{fxTimer=null;if(!alive||!fxActive)return;if(reduced()||canvas.isConnected===false||canvas.clientWidth<=0||canvas.clientHeight<=0){clearFx();if(reduced()&&last&&canvas.isConnected!==false&&canvas.clientWidth>0&&canvas.clientHeight>0)render(...last);return}if(now()-lastDraw<25){scheduleFx();return}if(last)render(...last)},33)}
- function transient(effect){const serial=effect?.serial;if(!Number.isSafeInteger(serial)||serial<=seenEffect)return;seenEffect=serial;clearFx();if(!effectDuration(effect.kind)||!scene.targets.some(t=>t.index===effect.index)||seenFxObjects.has(effect))return;seenFxObjects.add(effect);if(!reduced())fxActive={effect:{...effect},started:now()}}
+ function transient(effect){const serial=effect?.serial;if(!Number.isSafeInteger(serial)||serial<=seenEffect)return;seenEffect=serial;if(!effectDuration(effect.kind)||!scene.targets.some(t=>t.index===effect.index)||seenFxObjects.has(effect))return;seenFxObjects.add(effect);const at=now();if(!reduced()&&coalesceTend(fxActive,effect,at))return;clearFx();if(!reduced())fxActive={effect:{...effect},started:at}}
  function activePieces(){if(!fxActive)return[];if(reduced()){clearFx();return[]}const p=(now()-fxActive.started)/effectDuration(fxActive.effect.kind);if(p>=1){clearFx();return[]}scheduleFx();return effectPieces(scene,fxActive.effect,Math.max(0,p))}
  function clear(){for(const b of buffers){gl.deleteBuffer(b.vb);gl.deleteBuffer(b.ib)}buffers=[]}
  function drawDynamic(pieces){for(const p of pieces){let b=dynamic[p.mesh];if(!b){const m=source[p.mesh],vb=gl.createBuffer(),ib=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,vb);gl.bufferData(gl.ARRAY_BUFFER,m.verts,gl.STATIC_DRAW);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,ib);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,m.indices,gl.STATIC_DRAW);b=dynamic[p.mesh]={vb,ib,count:m.indices.length}}gl.bindBuffer(gl.ARRAY_BUFFER,b.vb);gl.vertexAttribPointer(aPos,3,gl.FLOAT,false,24,0);gl.vertexAttribPointer(aNormal,3,gl.FLOAT,false,24,12);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,b.ib);gl.uniformMatrix4fv(uModel,false,p.model);gl.uniform4fv(uColor,p.color);gl.drawElements(gl.TRIANGLES,b.count,gl.UNSIGNED_SHORT,0)}}
@@ -201,5 +213,5 @@ function mount({canvas,onPick=()=>{},onForagePick=()=>{},onForageTarget=()=>{},o
  function destroy(){alive=false;clearFx();clear();for(const b of Object.values(dynamic)){gl.deleteBuffer(b.vb);gl.deleteBuffer(b.ib)}dynamic={};doc?.removeEventListener?.('pointerup',outside,true);doc?.removeEventListener?.('pointercancel',outside,true);gl.deleteProgram(program);for(const [t,fn] of [['pointerdown',down],['pointerup',up],['pointercancel',cancel],['webglcontextlost',lost]])canvas.removeEventListener(t,fn);onTargets([]);onForageTarget(null)}
  return{render,needsFrame:()=>alive&&!reduced()&&lastCam?.mode==='walk'&&((visibleForage&&now()-lastDraw>=125)||(targetCam&&Math.max(...['eye','center'].map(k=>Math.hypot(...targetCam[k].map((v,i)=>v-lastCam[k][i]))))>.006)),resize:()=>last?render(...last):false,destroy,targets:()=>hit.slice(),pick}
 }
-return{mount,layout,plotState,build,camera,projectTargets,effectPieces,effectDuration,bounds,plots,avatarPieces,rayBed,rayGround,rayForage,projectForage,foragePieces,smoothOutdoorCamera,gardenBoom};
+return{mount,layout,plotState,build,camera,projectTargets,effectPieces,effectDuration,tendMilestone,coalesceTend,bounds,plots,avatarPieces,rayBed,rayGround,rayForage,projectForage,foragePieces,smoothOutdoorCamera,gardenBoom};
 });
