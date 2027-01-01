@@ -118,12 +118,13 @@ function smoothOutdoorCamera(previous,next,dt=33,gesture=false){if(!previous||pr
 function projectTargets(scene,cam,w,h){const vp=M.mul(M.perspective(cam.fov,w/h,cam.near,cam.far||50),M.view(cam.eye,cam.center));return scene.targets.map(t=>{const p=M.project(vp,t.p,w,h),corners=[[-1,-1],[-1,1],[1,-1],[1,1]].flatMap(([dx,dz])=>[.12,.45].map(y=>M.project(vp,[t.x+dx*(t.wx+.06),y,t.z+dz*(t.wz+.065)],w,h))).filter(Boolean),xx=corners.map(c=>c.x),yy=corners.map(c=>c.y);return p&&corners.length&&(cam.mode!=='walk'||p.x>=0&&p.x<=w&&p.y>=0&&p.y<=h)?{...t,x:p.x,y:p.y,radius:cam.mode==='walk'?Math.min(33,Math.max(21,(Math.max(...xx)-Math.min(...xx))/2)):Math.max(21,(Math.max(...xx)-Math.min(...xx))/2),depth:p.depth,bounds:{left:Math.min(...xx),right:Math.max(...xx),top:Math.min(...yy),bottom:Math.max(...yy)}}:null}).filter(Boolean)}
 // Ephemeral miniature tools, anchored to the selected canonical bed. Time is
 // normalized by action duration, not the game clock, and never changes garden state.
-const FX_DURATION=Object.freeze({prep:3600,plant:850,water:3200,tend:1350,harvest:2850}),seenFxObjects=new WeakSet();
+const FX_DURATION=Object.freeze({prep:3600,plant:3050,water:3200,tend:1350,harvest:2850}),seenFxObjects=new WeakSet();
 function effectDuration(kind){return Object.prototype.hasOwnProperty.call(FX_DURATION,kind)?FX_DURATION[kind]:0}
 function tendMilestone(effect){const a=effect?.growthBefore,b=effect?.growthAfter;if(effect?.kind!=='tend'||!Number.isInteger(a)||!Number.isInteger(b)||a<0||b>100||b<=a||b-a>2)return 0;return [25,50,75,100].find(n=>a<n&&b>=n)||0}
 function coalesceTend(active,incoming,at){return !!active&&active.effect.kind==='tend'&&incoming.kind==='tend'&&active.effect.index===incoming.index&&active.effect.crop===incoming.crop&&!tendMilestone(incoming)&&at>=active.started&&at-active.started<effectDuration('tend')}
+function plantSeedCount(effect){return effect?.kind==='plant'&&effect.delta===1&&Object.prototype.hasOwnProperty.call(G.plants,effect.crop)?1:0}
 function harvestYield(effect){const count=G.plants[effect?.crop]?.yield;return effect?.kind==='harvest'&&Number.isSafeInteger(effect.delta)&&effect.delta===count?Math.min(2,count):0}
-function effectPieces(scene,effect,progress=.5){const bed=scene?.targets?.find(t=>t.index===effect?.index);if(!bed||!effectDuration(effect.kind)||!Number.isFinite(progress)||progress<0||progress>=1)return[];const {x,z,wx}=bed,p=[],k=Math.min(1,wx/.68),u=clamp(progress,0,1),ease=t=>{t=clamp(t,0,1);return t*t*(3-2*t)},enter=ease(u/.19),leave=ease((u-.78)/.22),lift=(1-enter+leave)*.18;
+function effectPieces(scene,effect,progress=.5){const bed=scene?.targets?.find(t=>t.index===effect?.index);if(!bed||!effectDuration(effect.kind)||effect.kind==='plant'&&!plantSeedCount(effect)||!Number.isFinite(progress)||progress<0||progress>=1)return[];const {x,z,wx}=bed,p=[],k=Math.min(1,wx/.68),u=clamp(progress,0,1),ease=t=>{t=clamp(t,0,1);return t*t*(3-2*t)},enter=ease(u/.19),leave=ease((u-.78)/.22),lift=(1-enter+leave)*.18;
  function add(mesh,c,dx,y,dz,sx,sy,sz,a=0,roll=0){const m=M.trs(x+dx*k,y,z+dz*k,sx*k,sy*k,sz*k,a);if(roll){const c=Math.cos(roll),s=Math.sin(roll);for(const i of [0,4,8]){const q=m[i],r=m[i+1];m[i]=q*c-r*s;m[i+1]=q*s+r*c}}p.push({mesh,color:col(c),model:m})}
  const box=(...a)=>add('cube',...a),ball=(...a)=>add('sphere',...a),tube=(...a)=>add('cylinder',...a);
  // Pivot a complete tool (including spout and handle), not just one body mesh.
@@ -140,10 +141,24 @@ function effectPieces(scene,effect,progress=.5){const bed=scene?.targets?.find(t
   if(phase>.20&&phase<.80&&u<.90)for(let i=0;i<7;i++){const t=((phase-.20)*2.0+i*.13)%1;dust(hx-.08,zLane,t,i)}
   if(u>=.90){ball('#b68251',-.42,.280,lane-.033,.044,.017,.035);ball('#e0ad75',-.24,.285,lane+.046,.035,.021,.028)}
  }else if(effect.kind==='plant'){
-  const tip=ease((u-.19)/.22)*(1-ease((u-.72)/.16)),cx=-.38+.62*ease((u-.30)/.44),t=tool(cx,.64+lift,.025,-1.95*tip);
-  t.part('cube','#e4bf7a',0,0,0,.14,.17,.043);t.part('cube','#81a35c',0,-.015,.047,.105,.080,.009);t.part('cube','#f9e4bd',0,.174,0,.145,.015,.048);t.part('cube','#80704d',0,.191,0,.10,.007,.032);
-  t.part('sphere','#f7dc9d',0,-.01,.061,.045,.036,.007);t.part('sphere','#a9cc78',-.035,.03,.064,.039,.023,.008);t.part('sphere','#71994b',.035,.045,.064,.039,.023,.008);
-  if(u>.28&&u<.88){const mouth=t.point(.04,.19,0);for(let i=0;i<6;i++){const q=(u*3.3+i*.16)%1,tx=(i%3-1)*.27,tz=i<3?-.18:.18;ball('#e8c784',mouth[0]+(tx-mouth[0])*q,mouth[1]+(.29-mouth[1])*q*q,mouth[2]+(tz-mouth[2])*q,.031,.021,.024)}}
+  // One saved inventory seed unit is already planted. The small seed trail is
+  // representative of that one sowing, never additional spent inventory.
+  function pose(v){const approach=ease(v/.19),tip=ease((v-.20)/.19)*(1-ease((v-.72)/.19)),sweep=ease((v-.30)/.43),exit=ease((v-.88)/.12);return tool(-.59+.24*approach+.62*sweep+.16*exit,.78-.16*approach+.19*exit,-.20+.35*sweep,-1.87*tip)}
+  const t=pose(u),crop=effect.crop,paper=crop==='carrot'?'#edc58a':crop==='clover'?'#cbdca0':'#f4dfad',label=crop==='carrot'?'#d28c50':crop==='clover'?'#83ad64':'#e0b65d',tip=ease((u-.20)/.19)*(1-ease((u-.72)/.19));
+  t.part('cube',paper,0,0,0,.145,.18,.045);t.part('cube',label,0,-.006,.048,.112,.098,.009);
+  t.part('cube','#f9e7bd',0,.174,0,.145,.014,.048);t.part('cube','#8c704b',0,.193,0,.105,.008,.033);
+  t.part('cube','#c9a16c',0,-.176,0,.135,.012,.044);
+  // A tiny visibly opening fold follows the packet's actual tilt.
+  t.part('cube','#fff0ce',.075+.018*tip,.193+.025*tip,0,.072,.012,.048,-.19-.36*tip);
+  if(crop==='carrot'){t.part('sphere','#e99143',0,-.028,.067,.035,.064,.010,-.18);t.part('sphere','#7daa53',-.022,.039,.067,.024,.038,.010,.45);t.part('sphere','#537c43',.025,.042,.067,.023,.036,.010,-.40)}
+  else if(crop==='clover'){t.part('cube','#587b43',0,-.06,.064,.008,.044,.007,.12);for(let i=0;i<3;i++){const a=i*TAU/3;t.part('sphere','#e0edb4',Math.cos(a)*.043,.015+Math.sin(a)*.041,.067,.032,.029,.010,a)}}
+  else{for(let i=0;i<5;i++){const a=i*TAU/5;t.part('sphere','#fff5d5',Math.cos(a)*.040,.012+Math.sin(a)*.039,.066,.025,.026,.009,a)}t.part('sphere','#b88331',0,.012,.069,.024,.025,.010)}
+  // Each fleck originates at the mouth's release pose, curves through actual
+  // air, and contacts its soil row; after it settles the static seed bed remains.
+  for(let i=0;i<5;i++){const start=.29+i*.075,end=start+.21;if(u<start||u>end+.08)continue;const q=clamp((u-start)/(end-start),0,1),mouth=pose(start).point(.045,.20,0),tx=-.40+i*.20,tz=i%2===0?-.16:.15,land=(u-end)/.08,dx=mouth[0]+(tx-mouth[0])*q,dy=mouth[1]+(.269-mouth[1])*q*q,dz=mouth[2]+(tz-mouth[2])*q;
+   if(q<1)ball('#e7c58a',dx,dy,dz,.026,.019,.020);else if(land<1){const n=ease(land);ball('#d6ab72',tx,.271+.04*Math.sin(n*PI),tz,.025*(1-.55*n),.014*(1-.55*n),.020*(1-.55*n))}
+  }
+ 
  }else if(effect.kind==='water'){
   // Lift the can, gently tilt it, pour across the bed, then straighten and
   // lift clear. Droplets trace from the actual moving spout into the soil.
@@ -219,7 +234,7 @@ function mount({canvas,onPick=()=>{},onForagePick=()=>{},onForageTarget=()=>{},o
  let buffers=[],fxTimer=null,fxActive=null,seenEffect=0,scene=null,key='',last=null,lastDraw=0,alive=true,hit=[],press=null,viewNow=null,dynamic={},lastCam=null,lastCameraTime=0,lastCameraKey='',targetCam=null,visibleForage=false,idleAvatar=false;
  function clearFx(){if(fxTimer!==null){cancelSchedule(fxTimer);fxTimer=null}fxActive=null}
  function scheduleFx(){if(!fxActive||fxTimer!==null||!alive)return;fxTimer=schedule(()=>{fxTimer=null;if(!alive||!fxActive)return;if(reduced()||canvas.isConnected===false||canvas.clientWidth<=0||canvas.clientHeight<=0){clearFx();if(reduced()&&last&&canvas.isConnected!==false&&canvas.clientWidth>0&&canvas.clientHeight>0)render(...last);return}if(now()-lastDraw<25){scheduleFx();return}if(last)render(...last)},33)}
- function transient(effect){const serial=effect?.serial;if(!Number.isSafeInteger(serial)||serial<=seenEffect)return;seenEffect=serial;if(!effectDuration(effect.kind)||!scene.targets.some(t=>t.index===effect.index)||seenFxObjects.has(effect))return;seenFxObjects.add(effect);const at=now();if(!reduced()&&coalesceTend(fxActive,effect,at))return;clearFx();if(!reduced())fxActive={effect:{...effect},started:at}}
+ function transient(effect){const serial=effect?.serial;if(!Number.isSafeInteger(serial)||serial<=seenEffect)return;seenEffect=serial;if(!effectDuration(effect.kind)||effect.kind==='plant'&&!plantSeedCount(effect)||!scene.targets.some(t=>t.index===effect.index)||seenFxObjects.has(effect))return;seenFxObjects.add(effect);const at=now();if(!reduced()&&coalesceTend(fxActive,effect,at))return;clearFx();if(!reduced())fxActive={effect:{...effect},started:at}}
  function activePieces(){if(!fxActive)return[];if(reduced()){clearFx();return[]}const p=(now()-fxActive.started)/effectDuration(fxActive.effect.kind);if(p>=1){clearFx();return[]}scheduleFx();return effectPieces(scene,fxActive.effect,Math.max(0,p))}
  function clear(){for(const b of buffers){gl.deleteBuffer(b.vb);gl.deleteBuffer(b.ib)}buffers=[]}
  function drawDynamic(pieces){for(const p of pieces){let b=dynamic[p.mesh];if(!b){const m=source[p.mesh],vb=gl.createBuffer(),ib=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,vb);gl.bufferData(gl.ARRAY_BUFFER,m.verts,gl.STATIC_DRAW);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,ib);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,m.indices,gl.STATIC_DRAW);b=dynamic[p.mesh]={vb,ib,count:m.indices.length}}gl.bindBuffer(gl.ARRAY_BUFFER,b.vb);gl.vertexAttribPointer(aPos,3,gl.FLOAT,false,24,0);gl.vertexAttribPointer(aNormal,3,gl.FLOAT,false,24,12);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,b.ib);gl.uniformMatrix4fv(uModel,false,p.model);gl.uniform4fv(uColor,p.color);gl.drawElements(gl.TRIANGLES,b.count,gl.UNSIGNED_SHORT,0)}}
@@ -232,5 +247,5 @@ function mount({canvas,onPick=()=>{},onForagePick=()=>{},onForageTarget=()=>{},o
  function destroy(){alive=false;clearFx();clear();for(const b of Object.values(dynamic)){gl.deleteBuffer(b.vb);gl.deleteBuffer(b.ib)}dynamic={};doc?.removeEventListener?.('pointerup',outside,true);doc?.removeEventListener?.('pointercancel',outside,true);gl.deleteProgram(program);for(const [t,fn] of [['pointerdown',down],['pointerup',up],['pointercancel',cancel],['webglcontextlost',lost]])canvas.removeEventListener(t,fn);onTargets([]);onForageTarget(null)}
  return{render,needsFrame:()=>alive&&!reduced()&&lastCam?.mode==='walk'&&(((visibleForage||idleAvatar)&&canvas.isConnected!==false&&!canvas.hidden&&!canvas.ownerDocument?.hidden&&now()-lastDraw>=125)||(targetCam&&Math.max(...['eye','center'].map(k=>Math.hypot(...targetCam[k].map((v,i)=>v-lastCam[k][i]))))>.006)),resize:()=>last?render(...last):false,destroy,targets:()=>hit.slice(),pick}
 }
-return{mount,layout,plotState,build,camera,projectTargets,effectPieces,effectDuration,harvestYield,tendMilestone,coalesceTend,bounds,plots,avatarPieces,rayBed,rayGround,rayForage,projectForage,foragePieces,smoothOutdoorCamera,gardenBoom};
+return{mount,layout,plotState,build,camera,projectTargets,effectPieces,effectDuration,plantSeedCount,harvestYield,tendMilestone,coalesceTend,bounds,plots,avatarPieces,rayBed,rayGround,rayForage,projectForage,foragePieces,smoothOutdoorCamera,gardenBoom};
 });
