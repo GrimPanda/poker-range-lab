@@ -1,6 +1,0 @@
-'use strict';const assert=require('node:assert/strict'),P=require('../pig-move-ui'),fs=require('node:fs');
-const data=new Map(),handlers={};const fake={localStorage:{getItem:k=>data.get(k),setItem:(k,v)=>data.set(k,v)},addEventListener:(k,fn)=>(handlers[k]??=[]).push(fn)};
-const pref=P.create(fake),seen=[];assert.equal(pref.get(),false);const off=pref.subscribe(v=>seen.push(v));pref.set(true);assert.equal(pref.get(),true);assert.equal(data.get(P.key),'true');assert.deepEqual(seen,[true]);pref.set(true);assert.deepEqual(seen,[true]);assert.equal(P.create(fake).get(),true);pref.set(false);assert.equal(data.get(P.key),'false');assert.deepEqual(seen,[true,false]);for(const listener of handlers.storage)listener({key:P.key,newValue:'true'});assert.equal(pref.get(),true);assert.deepEqual(seen,[true,false,true]);
-off();pref.set(false);assert.deepEqual(seen,[true,false,true]);const denied=P.create({get localStorage(){throw Error('denied')}});assert.equal(denied.get(),false);assert.equal(denied.set(true),true);assert.equal(denied.get(),true);
-for(const name of ['index.html','sw.js'])assert(fs.readFileSync(__dirname+'/../'+name,'utf8').includes('pig-move-ui.js?v='));
-console.log('PASS: shared Movement controls preference defaults off, persists, never writes cottage or poker data, safe when storage unavailable.');

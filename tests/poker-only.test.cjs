@@ -1,0 +1,14 @@
+'use strict';
+const assert=require('node:assert/strict'),fs=require('node:fs');
+const read=name=>fs.readFileSync(__dirname+'/../'+name,'utf8');
+const html=read('index.html'),app=read('app.js'),sw=read('sw.js'),css=read('style.css'),storage=read('storage.js');
+assert.doesNotMatch(html,/(?:pigHouseDialog|pig-track|pig-journal|pigMilestoneAnnouncement|showPig|practiceHandStatus|src="pig-|src="practice-coins)/i);
+assert.doesNotMatch(app,/(?:KedderPig|pigTracker|pigWorld|pigProgressChanged|practiceEnabled|practiceCapture|practiceSeal|practiceReconcile|\.pig-run|\.pig-track)/);
+assert.doesNotMatch(sw,/(?:pig-|practice-coins)/);
+assert.doesNotMatch(css,/(?:\.pig-|#pig|\.room3d-|\.garden-)/);
+const ids=new Set([...html.matchAll(/id="([^"]+)"/g)].map(m=>m[1]));
+for(const [,id] of app.matchAll(/\$\('([^']+)'\)/g))assert(ids.has(id),'Missing DOM control: '+id);
+for(const id of ['quickMode','seatTable','heroSlots','boardSlots','confirmAction','recordActual','newTrackedHand','undoAction','journalPage','journalLog','journalExport'])assert(ids.has(id),id);
+assert.match(app,/kedder-journal-v1/);assert.match(storage,/kedder-journal-v1/);assert.match(storage,/kedder-show-pig/);
+assert.match(html,/v1\.99\.27/);assert.match(sw,/range-lab-v1\.99\.27/);
+console.log('PASS: no companion/game UI, scripts, running controllers or cached assets; all poker DOM controls resolved; legacy game and journal storage keys retained.');
